@@ -1,0 +1,125 @@
+{
+  "argv": [
+    "--profile",
+    "read-only",
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "trace.project",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "on_disk": {
+    "files": [
+      "mcp-<yyyy-mm-dd>.jsonl",
+      "mcp.lock"
+    ],
+    "records": [
+      {
+        "args": {
+          "qty": 1.0,
+          "side": 1,
+          "symbol": "BTCUSDT",
+          "venue": "sim"
+        },
+        "detail": "tool `submit_order` is not available: this server is running under the `read-only` tool profile. Tools served in this session: validate_strategy, discover_params, list_templates, list_indicators, profile_template, run_backtest, run_sweep, run_walk_forward, run_status, cancel_run, quota, list_strategies, read_strategy_file, list_series, node_snapshot, strategy_status, settings_show, health_node, report, decode_order_id. Only the OPERATOR can widen this, by restarting the server with `--profile full` (and wit…(+148 bytes)",
+        "kind": "mcp_tool_call",
+        "proc": {
+          "bin": "<program>",
+          "pid": "<pid>",
+          "ver": "<version>"
+        },
+        "profile": "read-only",
+        "seq": 0,
+        "token": null,
+        "token_role": null,
+        "tool": "submit_order",
+        "ts_ms": "<ts_ms>",
+        "verdict": "refused",
+        "write": true
+      },
+      {
+        "args": {},
+        "detail": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+        "kind": "mcp_tool_call",
+        "proc": {
+          "bin": "<program>",
+          "pid": "<pid>",
+          "ver": "<version>"
+        },
+        "profile": "read-only",
+        "seq": 1,
+        "token": null,
+        "token_role": null,
+        "tool": "list_templates",
+        "ts_ms": "<ts_ms>",
+        "verdict": "error",
+        "write": false
+      }
+    ]
+  },
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "qty": 1.0,
+            "side": 1,
+            "symbol": "BTCUSDT",
+            "venue": "sim"
+          },
+          "name": "submit_order"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "tool `submit_order` is not available: this server is running under the `read-only` tool profile. Tools served in this session: validate_strategy, discover_params, list_templates, list_indicators, profile_template, run_backtest, run_sweep, run_walk_forward, run_status, cancel_run, quota, list_strategies, read_strategy_file, list_series, node_snapshot, strategy_status, settings_show, health_node, report, decode_order_id. Only the OPERATOR can widen this, by restarting the server with `--profile full` (and without that `--deny-tool`) in the MCP client's launch command — this server cannot widen its own scope, and asking again will not change the answer.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "list_templates"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    }
+  ],
+  "what": "the default: `<project>/settings/state/agent`, a refusal among the records"
+}

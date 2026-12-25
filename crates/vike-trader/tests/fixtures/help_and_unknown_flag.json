@@ -1,0 +1,120 @@
+{
+  "root_help_first_line": "the unified vike command-line surface",
+  "verbs": [
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader backtest: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "backtest is a PLANE: a sub-verb is always required, so one action has one spelling.",
+      "verb": "backtest"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader data: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Get market data into the hist store the backtest engine reads, and ask a running",
+      "verb": "data"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader config: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "verbs:",
+      "verb": "config"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader trade: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "With no group and no verb (`vike-trader trade --node <host:port> [--yes]`) this opens the interactive",
+      "verb": "trade"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader report: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Render the trading results of ONE source:",
+      "verb": "report"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader research: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Investigate a signal and fit a model — the plane BEFORE a strategy exists",
+      "verb": "research"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader strategy: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "What a strategy file does across the SDKs it can be built against",
+      "verb": "strategy"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader secrets: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "subcommands:",
+      "verb": "secrets"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader account: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "subcommands:",
+      "verb": "account"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader connect: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Attach this box to its server in one command, from the line the server printed.",
+      "verb": "connect"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader backend: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "This box and its hubs, and a client box's link to a vike-tradehub.",
+      "verb": "backend"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader gatewayhub: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "MINT the hub keys a vike-gatewayhub server authenticates with (setup): the observe and control pair and the trade key, on that server's box",
+      "verb": "gatewayhub"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader access: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "who may reach the hubs, on the SERVER's box: grant a device, list, change a role, revoke, invite, take a local pass key off the door's row",
+      "verb": "access"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader support: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Collect this box's evidence into ONE masked zip for support (bundle); it sends nothing",
+      "verb": "support"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader journal: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Read the command journal as one readable line per record (show); it writes nothing",
+      "verb": "journal"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader init: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Create <project>/user_data — presets, notebooks, and folders for your run profiles and results — plus the indicator samples in <project>/users/local, and print the map",
+      "verb": "init"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader indicators: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Print the indicators a Rhai strategy can call, grouped by category, each with its parameters and the defaults you get by leaving them out. Offline: no store, no settings, no credential.",
+      "verb": "indicators"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader surface: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Write this binary's own command surface as JSON",
+      "verb": "surface"
+    },
+    {
+      "bad_flag_exit": 2,
+      "bad_flag_first_line": "vike-trader completions: unexpected argument '--definitely-not-a-flag' found",
+      "help_first_line": "Print the script that makes a shell tab-complete this binary's verbs and flags",
+      "verb": "completions"
+    }
+  ],
+  "what": "each verb's `--help` first line, and its answer to a flag it does not have"
+}

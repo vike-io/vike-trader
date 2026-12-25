@@ -1,0 +1,586 @@
+{
+  "functions": [
+    {
+      "call": "fn on_start()",
+      "kind": "hook",
+      "name": "on_start",
+      "note": "once, before the first bar. A hook the script does not define is skipped entirely, never attempted. It reads; it places no order.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_bar()",
+      "kind": "hook",
+      "name": "on_bar",
+      "note": "once per bar — where an indicator call has to live, because a conditionally-called indicator silently skips the bars it was not called on. It reads and computes; it places no order: orders go through fn on_bar(strategy).",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_tick()",
+      "kind": "hook",
+      "name": "on_tick",
+      "note": "on a live quote, at most once per 100 ms — a script works by candles AND by ticks. `price()` is the mark at that quote; call indicators from on_bar, not here. It places no order: on_tick(strategy) does.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_feed_status(status)",
+      "kind": "hook",
+      "name": "on_feed_status",
+      "note": "on every change of the feed's health, live, on paper and in a tick backtest with data.feed_status: status is FeedStatus::Disconnected, FeedStatus::Stale or FeedStatus::Live, compared with ==. It places no order: on_feed_status(strategy, status) does.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_trading_status(status)",
+      "kind": "hook",
+      "name": "on_trading_status",
+      "note": "at the start and on every change of the account's right to trade: status.state is TradingState::Active, TradingState::Reducing or TradingState::Halted, status.cause a TradingStatusCause (() while Active), compared with ==. It places no order: on_trading_status(strategy, status) does.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_order_resized(order, asked, sent)",
+      "kind": "hook",
+      "name": "on_order_resized",
+      "note": "when an account rule of [risk] cut an order of the script before it left (the open-risk ceiling, the drawdown size cut): order is its id, asked the size asked, sent the size it went out with and fills at. It places no order.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_stop()",
+      "kind": "hook",
+      "name": "on_stop",
+      "note": "once, after the last bar.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_bar(strategy)",
+      "kind": "hook",
+      "name": "on_bar",
+      "note": "once per bar, in place of on_bar(): the script places named orders through the strategy object below, a script's only door for an order (buy, sell, market and limit were removed and are refused at load). Every hook that takes strategy starts at the first bar, so a tick backtest, which calls no on_bar, refuses such a script.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn inputs()",
+      "kind": "hook",
+      "name": "inputs",
+      "note": "beside on_bar(strategy), read once before the run: the series the script reads with strategy.input(name) (\"1d\" is its own symbol's daily bars; VENUE:SYMBOL:INTERVAL another series). A backtest loads only these.",
+      "returns": "array of strings"
+    },
+    {
+      "call": "fn trades()",
+      "kind": "hook",
+      "name": "trades",
+      "note": "beside on_bar(strategy), read once: the symbols the script trades beside its own, [\"ETHUSDT\"], each reached with strategy.on(symbol).",
+      "returns": "array of strings"
+    },
+    {
+      "call": "fn after_fill(strategy)",
+      "kind": "hook",
+      "name": "after_fill",
+      "note": "beside on_bar(strategy): right after one of the script's own fills during a bar, with the reads after that fill.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn defaults()",
+      "kind": "hook",
+      "name": "defaults",
+      "note": "beside on_bar(strategy), read once: #{ entries_max: 1 }, how many entries may add up; commission: #{ percent: 0.05 } and slippage: #{ percent: 0.05 } or #{ ticks: 2, tick_size: 0.5 } are the costs a backtest charges unless the run sets its commission or slippage param. The size an entry stating none takes is the strategy's size setting ([params.size] in the header), never a default here.",
+      "returns": "map"
+    },
+    {
+      "call": "fn on_tick(strategy)",
+      "kind": "hook",
+      "name": "on_tick",
+      "note": "beside on_bar(strategy), in place of on_tick(): a live quote, at most once per 100 ms, from the first bar on; paper and live only (a bar backtest calls no on_tick, a tick backtest no on_bar).",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_feed_status(strategy, status)",
+      "kind": "hook",
+      "name": "on_feed_status",
+      "note": "beside on_bar(strategy), in place of on_feed_status(status): each change of the feed's health from the first bar on, its orders placed as on_bar's (if status != FeedStatus::Live { strategy.cancel_all(); } pulls the orders on the script's own symbol); paper and live only.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_trading_status(strategy, status)",
+      "kind": "hook",
+      "name": "on_trading_status",
+      "note": "beside on_bar(strategy), in place of on_trading_status(status): each change of the account's right to trade from the first bar on, its orders placed as on_bar's (if status.state != TradingState::Active { strategy.cancel_all(); }); an order the status refuses is denied, never sent.",
+      "returns": "nothing"
+    },
+    {
+      "call": "fn on_stop(strategy)",
+      "kind": "hook",
+      "name": "on_stop",
+      "note": "beside on_bar(strategy), in place of on_stop(): runs as the strategy stops; its verbs meet the gate (a stopped live mount may close, never open). on_start takes no strategy: there is no price yet.",
+      "returns": "nothing"
+    },
+    {
+      "call": "close()",
+      "kind": "read",
+      "name": "close",
+      "note": "the current bar's close.",
+      "returns": "f64"
+    },
+    {
+      "call": "open()",
+      "kind": "read",
+      "name": "open",
+      "note": "the current bar's open.",
+      "returns": "f64"
+    },
+    {
+      "call": "high()",
+      "kind": "read",
+      "name": "high",
+      "note": "the current bar's high.",
+      "returns": "f64"
+    },
+    {
+      "call": "low()",
+      "kind": "read",
+      "name": "low",
+      "note": "the current bar's low.",
+      "returns": "f64"
+    },
+    {
+      "call": "volume()",
+      "kind": "read",
+      "name": "volume",
+      "note": "the current bar's volume.",
+      "returns": "f64"
+    },
+    {
+      "call": "position()",
+      "kind": "read",
+      "name": "position",
+      "note": "signed position size — negative is short. This is how a script observes a fill; there is no fill callback.",
+      "returns": "f64"
+    },
+    {
+      "call": "price()",
+      "kind": "read",
+      "name": "price",
+      "note": "the mark the engine is pricing against.",
+      "returns": "f64"
+    },
+    {
+      "call": "equity()",
+      "kind": "read",
+      "name": "equity",
+      "note": "account equity, for sizing off the book rather than off a constant.",
+      "returns": "f64"
+    },
+    {
+      "call": "index()",
+      "kind": "read",
+      "name": "index",
+      "note": "the bar's ordinal — 0 on the first bar, for a warm-up guard that does not depend on an indicator returning NaN.",
+      "returns": "i64"
+    },
+    {
+      "call": "now()",
+      "kind": "read",
+      "name": "now",
+      "note": "the bar's timestamp in epoch milliseconds.",
+      "returns": "i64"
+    },
+    {
+      "call": "feed_status()",
+      "kind": "read",
+      "name": "feed_status",
+      "note": "the last status of the feed's health the script heard (FeedStatus::Disconnected, FeedStatus::Stale or FeedStatus::Live), FeedStatus::Live before any: a hook may stay out of the market while it is not Live, if feed_status() != FeedStatus::Live { return; }.",
+      "returns": "FeedStatus"
+    },
+    {
+      "call": "trading_status()",
+      "kind": "read",
+      "name": "trading_status",
+      "note": "the mount-wide right to trade (every account the mount trades on, folded: what its orders are judged against), as the hook started: .state, .cause (() while Active), .route, .since; on one account, the value on_trading_status last heard (one event per account otherwise).",
+      "returns": "TradingStatus"
+    },
+    {
+      "call": "percent_of_equity(percent)",
+      "kind": "knob",
+      "name": "percent_of_equity",
+      "note": "a trade size, percent of the account's equity (10 is 10%) with the header's commission in it: strategy.entry(Long).size(percent_of_equity(10)). Worked out at the entry's price and floored to the lot; one under a lot is refused by name.",
+      "returns": "TradeSize"
+    },
+    {
+      "call": "order_value(money)",
+      "kind": "knob",
+      "name": "order_value",
+      "note": "a trade size, money in the account's currency worth that at the entry's price: strategy.entry(Long).size(order_value(500)). Floored to the lot; one under a lot is refused by name.",
+      "returns": "TradeSize"
+    },
+    {
+      "call": "order_units(units)",
+      "kind": "knob",
+      "name": "order_units",
+      "note": "a trade size in units (coins, shares, contracts, lots), sent as stated: .size(order_units(0.5)) is .size(0.5).",
+      "returns": "TradeSize"
+    },
+    {
+      "call": "percent_risk(percent)",
+      "kind": "knob",
+      "name": "percent_risk",
+      "note": "a trade size that loses percent of the equity if the entry's protective stop fills: the stop the first exit issued for the entry in the same hook states (strategy.exit(Long).stop(level)). With no stop, or one on the entry's side of its price, the entry is refused by name.",
+      "returns": "TradeSize"
+    },
+    {
+      "call": "percent_risk_atr(percent, atr)",
+      "kind": "knob",
+      "name": "percent_risk_atr",
+      "note": "a trade size that loses percent of the equity on a move of one ATR (Wilder's, over atr of the script's own bars): percent_risk_atr(1, 14). Before the ATR has its bars the entry is refused by name.",
+      "returns": "TradeSize"
+    },
+    {
+      "call": "param(name, default)",
+      "kind": "knob",
+      "name": "param",
+      "note": "a sweepable knob. Call it at the TOP LEVEL, not inside a hook: the top level runs exactly once, which is what bakes a swept value in. `vike-trader backtest params --script` lists what a script declares.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.entry(name)",
+      "kind": "strategy-verb",
+      "name": "entry",
+      "note": "an entry under name, on its side (Long buys, Short sells, Long.part(2) is a second long), a market order unless .stop or .limit sets a level. It closes the opposite position first and counts against the header's entries_max; naming it again replaces it.",
+      "returns": "Entry"
+    },
+    {
+      "call": "strategy.order(name)",
+      "kind": "strategy-verb",
+      "name": "order",
+      "note": "a plain order under name, on its side, exactly the size stated: neither an entry nor a close.",
+      "returns": "Order"
+    },
+    {
+      "call": "strategy.close(name)",
+      "kind": "strategy-verb",
+      "name": "close",
+      "note": "closes what the entry name opened, with a market order; nothing when none is held.",
+      "returns": "Close"
+    },
+    {
+      "call": "strategy.close_all()",
+      "kind": "strategy-verb",
+      "name": "close_all",
+      "note": "closes the whole position.",
+      "returns": "Close"
+    },
+    {
+      "call": "strategy.exit(name)",
+      "kind": "strategy-verb",
+      "name": "exit",
+      "note": "a stop, a target and a trail protecting what the entry name opened (or will open); naming it again moves them. strategy.exit() with no name is an error.",
+      "returns": "Exit"
+    },
+    {
+      "call": "strategy.cancel(name)",
+      "kind": "strategy-verb",
+      "name": "cancel",
+      "note": "cancels every order under name, an exit's legs included.",
+      "returns": "nothing"
+    },
+    {
+      "call": "strategy.cancel_all()",
+      "kind": "strategy-verb",
+      "name": "cancel_all",
+      "note": "cancels every order of the current symbol.",
+      "returns": "nothing"
+    },
+    {
+      "call": "strategy.forecast(value, horizon_ms[, confidence])",
+      "kind": "strategy-verb",
+      "name": "forecast",
+      "note": "publishes a forecast for the current symbol (a finite value over a positive horizon in ms, a confidence in [0, 1]); no order moves, a backtest keeps it with the run.",
+      "returns": "nothing"
+    },
+    {
+      "call": "strategy.on(symbol)",
+      "kind": "strategy-verb",
+      "name": "on",
+      "note": "makes a symbol fn trades() declares current until the next on or the hook's end, its verbs and reads with it: strategy.on(\"ETHUSDT\").entry(Long). \"\" is the run's own, where each hook starts. Live, the mount declares what fn trades() names and refuses an order on any other symbol.",
+      "returns": "Tactics"
+    },
+    {
+      "call": ".size(size)",
+      "kind": "strategy-option",
+      "name": "size",
+      "note": "on entry and order: the size instead of the strategy's size setting: order_units(0.5) (a bare number is units, sent as stated), percent_of_equity(5), order_value(500) (money in the account's currency), percent_risk(1) (the loss to the stop the entry's exit states in the same pass) or percent_risk_atr(1, 14) (the loss on one ATR of the rule's own bars). Worked out at the entry's price (the last price, a limit's or a stop's level) and floored to the lot; one under a lot is refused by name. On close and exit: at most this many units of what is held. strategy.size() is the size the run resolved (the size setting, else 10% of equity), for an order sized at a price of its own: strategy.order_units_for(strategy.size(), level).",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".stop(level)",
+      "kind": "strategy-option",
+      "name": "stop",
+      "note": "on entry and order: rest as a stop at level (with .limit too, a stop-limit). On exit: the stop-loss level.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".limit(level)",
+      "kind": "strategy-option",
+      "name": "limit",
+      "note": "on entry and order: rest as a limit at level.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".chase()",
+      "kind": "strategy-option",
+      "name": "chase",
+      "note": "on entry and order: rest pegged to the order's own side of the touch (the best bid for a buy, the best ask for a sell), following it as it moves; it states no level, so with stop, limit or iceberg the order is refused by name (a Denied order event).",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".iceberg(visible)",
+      "kind": "strategy-option",
+      "name": "iceberg",
+      "note": "on entry and order, with limit: show only visible of the order's size. Without a limit, with a stop, or with a visible not above zero (a hidden order) the order is refused by name (a Denied order event).",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".group(name)",
+      "kind": "strategy-option",
+      "name": "group",
+      "note": "on entry, order and exit: when one order of the group fills, the others are cancelled.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".label(text)",
+      "kind": "strategy-option",
+      "name": "label",
+      "note": "on entry, order and exit: the text the order is shown by instead of its name's (Long, Long 2). Display only: never compared.",
+      "returns": "the same builder"
+    },
+    {
+      "call": "Long.part(n)",
+      "kind": "strategy-option",
+      "name": "part",
+      "note": "the n-th name of a side (or of a declared name), labelled Long n: more entries of one side, a second exit of one lots.",
+      "returns": "Name"
+    },
+    {
+      "call": ".here()",
+      "kind": "strategy-option",
+      "name": "here",
+      "note": "on close: fill at this bar's close, not with the next market fill.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".from(name)",
+      "kind": "strategy-option",
+      "name": "from",
+      "note": "on exit: protect what the entry name opened, instead of the exit's own name.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".take(level)",
+      "kind": "strategy-option",
+      "name": "take",
+      "note": "on exit: the target, a limit at level.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".percent_stop(pct)",
+      "kind": "strategy-option",
+      "name": "percent_stop",
+      "note": "on exit: a stop pct percent from the entry price, against the position.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".percent_take(pct)",
+      "kind": "strategy-option",
+      "name": "percent_take",
+      "note": "on exit: a target pct percent from the entry price, with the position.",
+      "returns": "the same builder"
+    },
+    {
+      "call": ".trail(#{ after_ticks, by_ticks })",
+      "kind": "strategy-option",
+      "name": "trail",
+      "note": "on exit: a trailing stop that cannot fire until the price is after_ticks ticks past the entry, then follows the best price by_ticks behind (with by_ticks 0, it exits at the first touch of that level).",
+      "returns": "the same builder"
+    },
+    {
+      "call": "strategy.position()",
+      "kind": "strategy-read",
+      "name": "position",
+      "note": "the signed position, negative short.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.position_of(symbol)",
+      "kind": "strategy-read",
+      "name": "position_of",
+      "note": "the signed position of the run's own symbol or one fn trades() declares, whichever is current.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.avg_entry_price()",
+      "kind": "strategy-read",
+      "name": "avg_entry_price",
+      "note": "the average entry price of the open lots, oldest first out; NaN when none is open.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.equity()",
+      "kind": "strategy-read",
+      "name": "equity",
+      "note": "account equity.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.trading_status()",
+      "kind": "strategy-read",
+      "name": "trading_status",
+      "note": "the account's right to trade for the CURRENT symbol (strategy.on(symbol) moves it), as the hook started: .state, .cause (() while Active), .route, .since.",
+      "returns": "TradingStatus"
+    },
+    {
+      "call": "strategy.order_units_for(size, price)",
+      "kind": "strategy-read",
+      "name": "order_units_for",
+      "note": "the units size is at price, as the hook started: order_units_for(percent_of_equity(10), close()), order_value(500) the same way, with the header's commission in a percent and floored to the lot, 0.0 under one. percent_risk and percent_risk_atr have no stop or ATR here: the size itself comes back, never a number, and .size(..) takes it, so the entry sizes it at its own stop or ATR.",
+      "returns": "f64 or TradeSize"
+    },
+    {
+      "call": "strategy.price()",
+      "kind": "strategy-read",
+      "name": "price",
+      "note": "the last mark of the symbol.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.price_of(symbol)",
+      "kind": "strategy-read",
+      "name": "price_of",
+      "note": "the last mark of the run's own symbol or one fn trades() declares, whichever is current.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.open_trades()",
+      "kind": "strategy-read",
+      "name": "open_trades",
+      "note": "the open lots, oldest first, each #{ name, side, qty, price, entry_timestamp }.",
+      "returns": "array of maps"
+    },
+    {
+      "call": "strategy.snap_stop(side, price)",
+      "kind": "strategy-read",
+      "name": "snap_stop",
+      "note": "where a stop at price lands on the tick grid: a buy stop up, a sell stop down.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.snap_limit(side, price)",
+      "kind": "strategy-read",
+      "name": "snap_limit",
+      "note": "where a limit at price lands on the tick grid: a buy limit down, a sell limit up.",
+      "returns": "f64"
+    },
+    {
+      "call": "strategy.input(name)",
+      "kind": "strategy-read",
+      "name": "input",
+      "note": "an input fn inputs() names, as of now: .close() and the reads below are its last closed bar's; () before one closes or for an undeclared name, never NaN.",
+      "returns": "Input"
+    },
+    {
+      "call": "strategy.input(name).open()",
+      "kind": "strategy-read",
+      "name": "open",
+      "note": "the input's last closed bar's open (.high(), .low(), .close() and .volume() alike).",
+      "returns": "f64 or ()"
+    },
+    {
+      "call": "strategy.input(name).high()",
+      "kind": "strategy-read",
+      "name": "high",
+      "note": "the input's last closed bar's high.",
+      "returns": "f64 or ()"
+    },
+    {
+      "call": "strategy.input(name).low()",
+      "kind": "strategy-read",
+      "name": "low",
+      "note": "the input's last closed bar's low.",
+      "returns": "f64 or ()"
+    },
+    {
+      "call": "strategy.input(name).volume()",
+      "kind": "strategy-read",
+      "name": "volume",
+      "note": "the input's last closed bar's volume.",
+      "returns": "f64 or ()"
+    },
+    {
+      "call": "strategy.input(name).time()",
+      "kind": "strategy-read",
+      "name": "time",
+      "note": "when the input's last closed bar opened, in epoch ms.",
+      "returns": "i64 or ()"
+    },
+    {
+      "call": "strategy.input(name).bars(n)",
+      "kind": "strategy-read",
+      "name": "bars",
+      "note": "the input's last n closed bars, oldest first, each #{ time, open, high, low, close, volume }; at most 682 (one array's limit): walk more with count() and bar(i).",
+      "returns": "array of maps"
+    },
+    {
+      "call": "strategy.input(name).since(ts)",
+      "kind": "strategy-read",
+      "name": "since",
+      "note": "the input's closed bars opened at or after ts: on a bar, since(bar time) is the lower timeframe inside it; refused past 682 bars.",
+      "returns": "array of maps"
+    },
+    {
+      "call": "strategy.input(name).count()",
+      "kind": "strategy-read",
+      "name": "count",
+      "note": "how many closed bars of the input the run holds: what bar(i) walks.",
+      "returns": "i64"
+    },
+    {
+      "call": "strategy.input(name).bar(i)",
+      "kind": "strategy-read",
+      "name": "bar",
+      "note": "the i-th closed bar, OLDEST FIRST (0 the oldest, -1 the newest), #{ time, open, high, low, close, volume }; () outside them. One map an answer, so any length walks.",
+      "returns": "map or ()"
+    },
+    {
+      "call": "strategy.closed_trades()",
+      "kind": "strategy-read",
+      "name": "closed_trades",
+      "note": "the run's closed trades in closing order, as its closed-trade ledger booked them; () where the broker keeps none (paper, live); refused past 315 (one array's limit): walk more with closed_count() and closed_trade(i).",
+      "returns": "array of maps or ()"
+    },
+    {
+      "call": "strategy.closed_count()",
+      "kind": "strategy-read",
+      "name": "closed_count",
+      "note": "how many trades the run's ledger has closed; () where the broker keeps none.",
+      "returns": "i64 or ()"
+    },
+    {
+      "call": "strategy.closed_trade(i)",
+      "kind": "strategy-read",
+      "name": "closed_trade",
+      "note": "the i-th closed trade, OLDEST FIRST (0 the first to close, -1 the last), with TradeClosedRow's fields; () outside them or where no ledger is kept.",
+      "returns": "map or ()"
+    },
+    {
+      "call": "strategy.closed_net()",
+      "kind": "strategy-read",
+      "name": "closed_net",
+      "note": "the net of the closed trades, added in closing order; () where the broker keeps no ledger.",
+      "returns": "f64 or ()"
+    }
+  ],
+  "indicators": {
+    "callable": [
+      "sma",
+      "bollinger_mid",
+      "rsi"
+    ],
+    "count": 3
+  }
+}

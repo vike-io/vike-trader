@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "--no-trace",
+    "--trace-dir",
+    "agent"
+  ],
+  "case": "process.no_trace_and_a_dir",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 2,
+  "stderr": {
+    "<lines>": [
+      "<program>: the argument '--no-trace' cannot be used with '--trace-dir <DIR>'",
+      "",
+      "Usage: <program> --no-trace",
+      "",
+      "For more information, try '--help'.",
+      ""
+    ]
+  },
+  "stdout": "",
+  "what": "one command line, stdin closed: stdout, stderr, exit"
+}

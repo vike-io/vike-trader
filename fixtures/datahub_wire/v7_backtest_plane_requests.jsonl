@@ -1,0 +1,53 @@
+{"Hello":{"proto_version":7}}
+{"Auth":{"scope":"Read","mac":[1,2,3]}}
+{"Auth":{"scope":"Write","mac":[]}}
+"Ping"
+{"RunBacktest":"[data]\nvenue = \"binance\"\n"}
+{"RunParamscanProfile":{"profile_toml":"[paramscan]\nfast = [5, 10]\n","rank_by":null,"search":null}}
+{"RunParamscanProfile":{"profile_toml":"[paramscan]\nfast = [5, 10]\n","rank_by":"multi","search":{"optimizer":"tpe","euler_depth":"2","trials":"128","seed":"7"}}}
+{"RunWalkforwardProfile":{"profile_toml":"[walkforward]\nn_splits = 3\n"}}
+{"RunStudy":{"study":"cohort","recipe_toml":"[learner]\nnum_iterations = 400\n","from":"2026-04-07T05","to":"1785906000"}}
+"ListStrategies"
+"ListStrategyFiles"
+{"ReadStrategyFile":{"file":"trend/momentum.rs"}}
+{"SaveStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n"}}
+{"BuildStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n"}}
+{"ReadTrades":{"run":"18f2a3-1","page":2,"page_size":200}}
+{"ReadTrades":{"run":"18f2a3-1","point":3,"page":0,"page_size":200}}
+{"Summarized":{"RunBacktest":"name = 'sma'"}}
+{"ReadCurve":{"run":"18f2a3-1","page":1,"page_size":100000}}
+{"ReadCurve":{"run":"1763424000-18f2a3-0","page":0,"page_size":500000}}
+{"RunStudy":{"study":"cohort","recipe_toml":"[learner]\nnum_iterations = 400\n","from":"2026-04-07T05","to":"1785906000","report_unsaved_result":true}}
+{"RunStudy":{"study":"fixture_bars","recipe_toml":"","from":"","to":"1785906000","report_unsaved_result":true,"tier":"Rhai","recipe":"baseline.toml"}}
+"ListStudies"
+{"ListRuns":{"page":1,"page_size":200}}
+{"ReadRunArtifact":{"run_id":"1763424000-18f2a3-0","file":"fold_scores.csv","offset":65536,"length":0}}
+{"BuildStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n","sdk":4}}
+"ListSdks"
+{"ReadSdkFile":{"sdk":"sdk-3","path":"crates/vike-tactics/src/lib.rs"}}
+{"Summarized":{"RunParamscanProfile":{"profile_toml":"[paramscan]\nfast = [5, 10]\n","rank_by":"return","search":null}}}
+{"ReadParamscanRows":{"run":"18f2a3-1","page":1,"page_size":1000}}
+{"Fresh":{"Summarized":{"RunBacktest":"[data]\n"}}}
+{"CheckRhai":{"script":"let fast = param(\"fast\", 10);\nfn on_bar() {}"}}
+"StrategyCatalog"
+{"Summarized":{"RunWalkforwardProfile":{"profile_toml":"[walkforward]\nn_splits = 4\n"}}}
+{"BuildStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n","migrate":true}}
+{"MigrateStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n"}}
+{"MigrateStrategyFile":{"file":"trend/momentum.rs","text":"//! Momentum.\npub fn build() {}\n","to":7}}
+{"SubmitJob":{"Summarized":{"RunBacktest":"[data]\n"}}}
+{"JobStatus":{"job":"1763424000-1"}}
+{"JobResult":{"job":"1763424000-1"}}
+{"CancelJob":{"job":"1763424000-1"}}
+{"ListRuns":{"page":0,"page_size":1000,"whole":true}}
+{"TagRun":{"run_id":"1763424000-1","add":["ci"],"note":"fee fix","mark":"baseline/momentum"}}
+{"TagRun":{"run_id":"1763424000-1"}}
+"ListPrunableRuns"
+"Quota"
+{"PriceRun":{"RunWalkforwardProfile":{"profile_toml":"p"}}}
+{"HomeFile":{"List":{"folder":"indicators"}}}
+{"HomeFile":{"Read":{"path":"indicators/band.rhai"}}}
+{"HomeFile":{"Save":{"path":"strategies/trend/sma.rs","text":"fn main() {}\n","confirm_live":true}}}
+{"HomeFile":{"Save":{"path":"research/notes.md","text":""}}}
+{"HomeFile":{"Delete":{"path":"runs/1763424000-1"}}}
+{"ListRuns":{"page":2,"page_size":50,"filter":{"strategy_file":"trend/sma.rs","kind":2,"tag":"ci"},"sort":"Drawdown"}}
+{"CheckRhai":{"script":"let fast = param(\"fast\", 10);\nfn on_bar() {}","file":"trend/fast.rhai"}}

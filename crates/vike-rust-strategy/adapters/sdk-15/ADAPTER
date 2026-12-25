@@ -1,0 +1,10 @@
+# The adapter of SDK 15 (decision 0296's step 6; `crates/vike-rust-strategy/src/sdk.rs`'s `SdkAdapter`): a file
+# pinned to SDK 15 builds against this host's boundary through `face.rs` beside this file. The boundary moved after
+# sdk-15 by one broker read, `OrderBroker::perp_metrics_of` (`ABI_VERSION` 23, decision 0328's amendment of
+# 2026-12-16), which SDK 15's `vike_model::OrderBroker` lacks, so its face is a copy of `src/guest/face.rs` without
+# it: a file of SDK 15 cannot call it. The same version added the declaration `Strategy::hears`, which SDK 15's
+# `vike_model::Strategy` lacks: the face's `hears_bits` answers every kind for a file of SDK 15, as before.
+# The boundary below is the tag sdk-15's tree as this vike's walk hashes it, the
+# one the tag records (and sdk-15's own marker).
+number = 15
+boundary_hash = "e9bb82e17c6dfa3f"

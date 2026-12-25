@@ -1,0 +1,38 @@
+[package]
+name = "vike-ring-shm"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "A shared-memory ring between the tradehub and ONE sandboxed strategy child: two SPSC rings of fixed slots in one sealed memfd per child, atomic-only access, private counters, copy-then-validate, spin-then-futex waits. Linux only; elsewhere no ring is made. ONE audited unsafe site (the atomic view of the mapping)."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `leaf` (15), beside
+# `vike-sandbox` and `vike-hub-protocol`: it names NO vike-* crate (`crates/vike-ops/tests/architecture/layer_gate/vike_free.rs`'s
+# `VIKE_FREE_CRATES` row holds it). Its two users sit above it: `vike-tradehub-core` (35, the host's and the child's
+# halves of `remote_strategy`) and `vike-strategy-sandbox` (65, the child's attach before its jail).
+[package.metadata.vike]
+layer = 15
+
+# Linux only: a memfd, its seals and a shared futex are Linux's. Off Linux the crate's types exist but no region can
+# be made (`src/off_linux.rs`), so its users compile unchanged and every spawn takes the pipe.
+[target.'cfg(target_os = "linux")'.dependencies]
+# `MmapOptions::map_raw`, a SAFE fn returning `MmapRaw` (raw pointers only): the mapping itself takes no `unsafe` of
+# ours, which moves the one site to the atomic view (`src/region.rs`'s `RingShm::cells`). Already in the order-signing
+# binary (the journal's segments and stages).
+memmap2 = { workspace = true }
+# `fs`: `memfd_create`, `ftruncate`, `fcntl_add_seals`, `fstat`; `thread`: `futex::{wait, wake}` over `&AtomicU32`. All
+# SAFE fns. `thread` adds `linux-raw-sys`'s `prctl` module, code and no package.
+rustix = { workspace = true, features = ["thread"] }
+
+[features]
+# The workspace's "one owned double behind a `test-support` feature" convention: `RingShmChild::raw_cells`, the region
+# as a HOSTILE child sees it (any word, any value), so a host's test can plant a malformed slot. Turned on by a DEV edge
+# only (`vike-tradehub-core`'s), never a normal one (`crates/vike-ops/tests/architecture/test_surface_gate.rs`).
+test-support = []
+
+# NOT the workspace policy: `unsafe_code = "deny"`, so the ONE audited site (`src/region.rs`'s `RingShm::cells`, the
+# owner's word of 2026-12-16) lifts it with its own `#[expect(unsafe_code)]` and every other unsafe stays refused.
+# `forbid` could not be lifted at all. The crate root carries the workspace's clippy lints instead
+# (`crates/vike-ops/tests/hygiene/unsafe_and_toolchain_gate/pins.rs`'s `UNSAFE_EXEMPT` row).
+[lints.rust]
+unsafe_code = "deny"

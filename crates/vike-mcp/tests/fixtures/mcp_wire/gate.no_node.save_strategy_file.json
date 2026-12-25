@@ -1,0 +1,313 @@
+{
+  "argv": [
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "gate.no_node.save_strategy_file",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "bytes": 15,
+            "folder_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY — nothing was saved. ⚠ THE FOLDER WAS NOT READ (`folder_error` says why), so this preview cannot say whether the save creates `strategy` or replaces it, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "old_bytes": null,
+            "old_sha256": null,
+            "overwrite": null,
+            "preview_token": "pv-1",
+            "reason": null,
+            "sha256": "df944f5d6dfb60b3446fe3fbf27898a3a9931f31b051641b18efe1f301d529ec",
+            "strategy": "trend/golden.rhai",
+            "tool": "save_strategy_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "bytes": 15,
+            "folder_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY — nothing was saved. ⚠ THE FOLDER WAS NOT READ (`folder_error` says why), so this preview cannot say whether the save creates `strategy` or replaces it, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "old_bytes": null,
+            "old_sha256": null,
+            "overwrite": null,
+            "preview_token": "pv-2",
+            "reason": null,
+            "sha256": "df944f5d6dfb60b3446fe3fbf27898a3a9931f31b051641b18efe1f301d529ec",
+            "strategy": "trend/golden.rhai",
+            "tool": "save_strategy_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "preview_token": "pv-junk",
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_unknown]: preview_token \"pv-junk\" is unknown or already used: a token fires at most once. Nothing was done. Call save_strategy_file WITHOUT `confirm` for a fresh preview, then confirm with the `preview_token` it returns.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "preview_token": "pv-2",
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "bytes": 15,
+            "folder_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY — nothing was saved. ⚠ THE FOLDER WAS NOT READ (`folder_error` says why), so this preview cannot say whether the save creates `strategy` or replaces it, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "old_bytes": null,
+            "old_sha256": null,
+            "overwrite": null,
+            "preview_token": "pv-3",
+            "reason": null,
+            "sha256": "df944f5d6dfb60b3446fe3fbf27898a3a9931f31b051641b18efe1f301d529ec",
+            "strategy": "trend/golden.rhai",
+            "tool": "save_strategy_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "preview_token": "pv-1",
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() { }",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_mismatch]: preview_token was issued for a DIFFERENT call, and a token is bound to what it previewed. Nothing was done. Preview the save_strategy_file call you intend, then confirm with THAT token.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "preview_token": "pv-2",
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "preview_token": "pv-2",
+            "strategy": "trend/golden.rhai",
+            "text": {
+              "<lines>": [
+                "fn on_bar() {}",
+                ""
+              ]
+            }
+          },
+          "name": "save_strategy_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_unknown]: preview_token \"pv-2\" is unknown or already used: a token fires at most once. Nothing was done. Call save_strategy_file WITHOUT `confirm` for a fresh preview, then confirm with the `preview_token` it returns.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    }
+  ],
+  "what": "the preview gate on one write tool with no node: every token shape, in order"
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "--no-trace"
+  ],
+  "case": "process.no_trace",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "stdout": "",
+  "what": "one command line, stdin closed: stdout, stderr, exit"
+}

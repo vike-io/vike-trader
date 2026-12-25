@@ -1,0 +1,81 @@
+[package]
+name = "vike-accesshub"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "The door (`vike-backend accesshub`): MCP over HTTPS for the research cloud's users. Each session runs `vike_mcp::serve` over a pipe behind Streamable HTTP; TLS is required off loopback, every request carries a pass, and the process is fenced to the two research hubs (docs/decisions/0320)."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `daemon` (65): a headless
+# top-of-graph program over `vike-mcp` (35), under the multicall dispatcher `vike-backend` (68), the one crate that
+# takes a normal edge to it. Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 65
+
+[dependencies]
+# The tools every session serves: `vike_mcp::serve` over a pipe, one `Server` per session, and the protocol versions it
+# speaks (`speaks_protocol_version`). The SDK stays in that crate.
+vike-mcp = { path = "../vike-mcp" }
+# The ONE startup sequence and this daemon's fence (`FenceDaemon::Accesshub`).
+vike-boot = { path = "../vike-boot" }
+# The door's `config.accesshub_*` rows, and their re-read at each store commit (`load_with_source`).
+vike-config = { path = "../vike-config" }
+# The settings store the pass check follows (`accesshub_cli`'s `live_judge`): its commit signal (`StoreWatch`) and
+# its rows (`read_settings_in`), read under the fence's `<settings>/rows` grant. No credential is read through it.
+vike-secrets = { path = "../vike-secrets" }
+# The fold of a boot, the two research hubs' addresses and the door's own device key (`datahub_keyring_for`).
+vike-client = { path = "../vike-client" }
+# `bind::bind_exposure` (loopback or public), `limits::ConnSlot`, `access::Role`.
+vike-hub-protocol = { path = "../vike-hub-protocol" }
+# The server half of the one network layer (decision 0299): the bounded request read, the response framing, the TLS
+# server config and accept; `server-websocket`, the page's `/v1/ws` accepted on a request already read (row 10.6).
+vike-transport = { path = "../vike-transport", features = ["server-websocket"] }
+# `/v1/ws`'s messages and close frames over the socket `vike-transport` accepted: the one WebSocket stack, the package
+# that feature already links (no new tree).
+tungstenite = { workspace = true }
+# `/v1/ws` reads a page's request as the research hubs' own wire types and judges it by their command tables
+# (`proto::command_roles`), the one judge; their protocol versions and reply bounds are the ones their clients dial with.
+vike-backtesthub-client = { path = "../vike-backtesthub-client" }
+vike-datahub-client = { path = "../vike-datahub-client" }
+# A PC's tunnel (`/v1/tunnel/<hub>`, row 11.3): the ONE byte pump both of its ends run, the relay's on the PC and this.
+vike-relay = { path = "../vike-relay" }
+# `cli` (the command line), `hex` (the session id's text).
+vike-utility = { path = "../vike-utility", features = ["cli"] }
+# `vike_errors::error_enum!`, the start refusals with their catalog ids (decision 0319).
+vike-errors = { path = "../vike-errors" }
+vike-log = { path = "../vike-log" }
+vike-buildinfo = { path = "../vike-buildinfo" } # `--version`'s build identity
+clap = { workspace = true }
+# The session id's 128 random bits (`ring::rand::SystemRandom`): rustls's own provider, already in the tree.
+ring = { workspace = true }
+serde = { workspace = true } # `/v1/ws`'s pass message and envelope
+serde_json = { workspace = true } # the JSON-RPC message's `id` and `method`
+tracing = { workspace = true }
+
+[dev-dependencies]
+# A self-signed certificate and a client that trusts it, for the loopback round trip through rustls.
+vike-transport = { path = "../vike-transport", features = ["test-support"] }
+# `plant_settings_rows`: a settings store the pass check follows, its key row written and taken out again.
+vike-secrets = { path = "../vike-secrets", features = ["test-support"] }
+tempfile = { workspace = true }
+# A REAL backtesthub behind the door in `crates/vike-accesshub/src/e2e_tests.rs` (`serve_authed`, a tariff table).
+vike-backtesthub = { path = "../vike-backtesthub" }
+# Its client, to read a user's quota (`Request::Quota`) as the door's own device acting for that user; `ws-schema` for
+# the page's schema of the `/ws` door these tests render (the research-cloud plan's row 10.6).
+vike-backtesthub-client = { path = "../vike-backtesthub-client", features = ["ws-schema"] }
+# The datahub's wire enums in that same schema (`ws-schema`).
+vike-datahub-client = { path = "../vike-datahub-client", features = ["ws-schema"] }
+# A REAL datahub behind the door in the same test (`serve_authed`), the door's row on its access list.
+vike-datahub = { path = "../vike-datahub" }
+# `HistoryStoreMemory` (behind `test-support`), the in-memory store both hubs of that test serve.
+vike-data = { path = "../vike-data", features = ["test-support"] }
+# `vike_strategy_lab::stand_in`, that test's stand-in for a `.rs` strategy file's sandboxed child.
+vike-strategy-lab = { path = "../vike-strategy-lab" }
+# The base64url of the SITE passes that test signs (`vike_hub_protocol::pass` mints only a local one).
+base64 = { workspace = true }
+# The page's schema of `/v1/ws` (`src/ws_schema_tests.rs`): the envelope's own types derive it, the hubs' wire enums
+# carry it through `ws-schema` above.
+schemars = { workspace = true }
+
+[lints]
+workspace = true
