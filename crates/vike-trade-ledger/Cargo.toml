@@ -1,0 +1,52 @@
+[package]
+name = "vike-trade-ledger"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike trading core — the closed-trade LEDGER: a run's fills folded into closed trades the reference report's way (one lot per entry fill, first in first out, every row net of both commissions), the lots still open, and the trades-analysis statistics in all, long and short columns. The simulator books a backtest with it and the live core books a mount with the same one (decision 0271), so the two cannot disagree. It moved out of `vike-analytics` (its `closed_trades` module) whole, so the live core names no metrics or report code; `src/lib.rs`'s module doc is the contract."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier
+# `vocabulary-stacked` — one hop over the domain vocabulary (10), below `vike-analytics` (15),
+# whose report carries the ledger's block.
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 12
+
+[dependencies]
+# `Fill`, `ContractValue`, `TradeClosedRow`, the one FIFO lot close (`close_lots_fifo`, `LotClose`,
+# `LOT_DUST`, the `Lot` trait), the persisted lot (`TradeClosedOpenLot`) and the day (`MS_PER_DAY`).
+vike-model = { path = "../vike-model" }
+# The helper floor (layer 3, std only): `calendar::civil_from_days` / `days_from_civil`, the UTC calendar
+# month the monthly ratios bucket by (the split `vike_model::time::utc_parts` makes), as its first and last
+# millisecond, so a close inside it splits no date. No feature on this edge.
+vike-utility = { path = "../vike-utility" }
+# `Symbol` and `CompactString`, the closed row's `symbol` and `tag` types, which an open lot keeps so a close
+# copies them into its row with no interning. Both edges, not crates: `vike-model` already depends on them.
+vike-marketdata = { path = "../vike-marketdata" }
+compact_str = { workspace = true }
+# The compensated sum, the sample statistics and the compound annual growth rate of the CAGR (decision 0294),
+# layer 2, `libm` only.
+vike-math = { path = "../vike-math" }
+# Every block derives both directions: it is a field of the serialized report.
+serde = { workspace = true }
+libm = { workspace = true } # `libm::pow` for the compounded monthly rate (decision 0032)
+# `ws-schema`'s derives (below). OPTIONAL and off, so the live core's closure does not carry it.
+schemars = { workspace = true, optional = true }
+
+[features]
+# The `JsonSchema` of the closed-trade blocks a backtest report carries, for the page's schema of the `/ws` door (the
+# research-cloud plan's row 10.6). Off by default: only `vike-analytics`' own `ws-schema` turns it on, and nothing
+# that ships turns that on.
+ws-schema = ["dep:schemars"]
+
+[dev-dependencies]
+# The unit tests round-trip the blocks through JSON.
+serde_json = { workspace = true }
+# `vike_utility::libm_walk`, the shared text walk `tests/libm_platform_probe.rs` reads `src/` with
+# (decision 0074). The feature rides this DEV edge only, never the normal one above.
+vike-utility = { path = "../vike-utility", features = ["test-support"] }
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "--trace"
+  ],
+  "case": "process.trace_no_project",
+  "env": {},
+  "exit": 0,
+  "stderr": {
+    "<lines>": [
+      "<program>: settings: no settings directory resolved — every ceiling is the compiled-in default and every venue is capped `paper`. Set VIKE_SETTINGS_DIR, or run from a project that has one.",
+      "<program>: no project resolved, so this session records no agent transcript. Run from inside a project, set $VIKE_SETTINGS_DIR, or name a directory outright with --trace-dir <dir> (--no-trace turns the transcript off, and this line with it).",
+      ""
+    ]
+  },
+  "stdout": "",
+  "what": "`--trace` with no project: the server still starts, and says once it records none"
+}

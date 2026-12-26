@@ -1,0 +1,44 @@
+[package]
+name = "vike-errors"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false
+license.workspace = true
+description = "vike trading core — the ERROR KIT every crate that refuses links (docs/decisions/0319-an-error-travels-as-its-catalog-id-and-typed-params-the-screen-renders-its-words.md): `error_enum!` (a refusal enum and its ids from one table, moved here from vike-utility), the number an error travels as (`ErrorId`), the typed value of one of its params (`ParamValue`) and the one renderer of a template with its params (`render_template`), and the value an error travels as (`ErrorCode`, read on every wire by `error_or_none`). serde and std only, no vike-* crate, so it sits below vike-model, which refuses too. The generated directory of every id's template is `vike-errors-table`, linked by the screens alone."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `util`, beside
+# `vike-utility`: std only and no vike-* dependency, below the domain vocabulary (`vike-model`, 10), which declares
+# refusal enums through this crate's macro, and below `vike-hub-protocol`, which reaches it by a `FLOOR_EDGES` row
+# (`crates/vike-ops/tests/architecture/layer_gate/vike_free.rs`). The macro's EXPANSION names `vike_utility` (its id
+# enum is a `word_enum!`, its carrier types are `vike_utility::errors`'), which every caller links: this crate's own
+# code does not.
+[package.metadata.vike]
+layer = 3
+
+[dependencies]
+# serde alone, and no vike-* crate: every crate that refuses links this one, `vike-hub-protocol` included, whose floor
+# edge must name a crate that links no vike-* crate. serde gives `ErrorCode` its one wire shape (decision 0319).
+serde = { workspace = true }
+# `ws-schema`'s derives (below). OPTIONAL and off, so a default build still links serde alone.
+schemars = { workspace = true, optional = true }
+
+[features]
+# The `JsonSchema` of `ErrorCode`, `KeptError` and a param, which the research hubs' wire enums carry, for the page's
+# schema of the `/ws` door (the research-cloud plan's row 10.6). Off by default: only the `ws-schema` of a crate above
+# turns it on, and nothing that ships turns that on.
+ws-schema = ["dep:schemars"]
+
+[dev-dependencies]
+# dev-only: the macro's own tests expand it here, and the expansion names `vike_utility::word_enum!` and
+# `vike_utility::errors` as every caller's does. A dev edge, so the crate's floor position is untouched.
+vike-utility = { path = "../vike-utility" }
+# dev-only: the wire shape of `ErrorCode` and `error_or_none`, read through JSON.
+serde_json = { workspace = true }
+# dev-only: the same shape through msgpack with field names, the hub frames' other body codec
+# (`vike_hub_protocol::frame::BodyCodec`), so a list kind and an older reader of it are pinned in both.
+rmp-serde = { workspace = true }
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true

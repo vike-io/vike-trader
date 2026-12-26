@@ -1,0 +1,104 @@
+[package]
+name = "vike-mcp"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+# The PUBLIC source mirror: `{ repo }` below is rendered from it, so a private URL here would send every
+# installer to a 404. `crates/vike-ops/tests/release/packaging_gate.rs` holds it EQUAL to the mirror URL.
+repository = "https://github.com/vike-io/vike-trader"
+description = "vike trading core — the standalone stdio MCP server an agent launches: the tools, the mandatory preview gate, the --profile rings, the agent transcript and the credential fence. A sibling of vike-trader over vike-client; neither depends on the other (docs/decisions/0252)."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier
+# `engine-stacked`: one hop over `vike-client` at 30, and `vike-trader` at the same rank, so equal rank
+# refuses an edge between the two siblings (the owner's ruling of 2026-11-06).
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 35
+
+[dependencies]
+# What this program shares with `vike-trader`: the verb vocabulary, the keyrings, the fold of a boot.
+# ⚠ WITHOUT its `indicators` feature since 2026-11-25, and so with no Rhai engine in this program: the
+# strategy-authoring tools ask the backtesthub (`src/backtest_tools.rs`'s module doc), and no user indicator
+# is installed at startup.
+vike-client = { path = "../vike-client" }
+# The boot CALL stays in each program (`crates/vike-client/CLAUDE.md`).
+vike-boot = { path = "../vike-boot" }
+# The node (`TradehubControlHandle`, `TradehubCoreHandle`), the data tools and the run tools, each hub
+# through its own client. ⚠ `vike-gatewayhub-client` is never named: decision 0252's verdict 6.
+vike-tradehub-client = { path = "../vike-tradehub-client" }
+vike-datahub-client = { path = "../vike-datahub-client" }
+# The delete tool's removal words (`vike_data::store::removal`'s `SeriesSelector`, `RemovalPlan`, `describe_id`),
+# named at their one path. Default features, already in this graph through vike-datahub-client: no package joins it.
+vike-data = { path = "../vike-data" }
+# The `report` tool's default starting capital, `vike_analytics::results::DEFAULT_REPORT_SEED` (the one seed every
+# report door folds an account from). Already in this graph through `vike-client`: no package joins it.
+vike-analytics = { path = "../vike-analytics" }
+# The screens' error directory (decision 0319, layer 15): `vike_errors_table::words`, which says a backtest's refused
+# orders in words beside its report (`backtest_tools.rs`' `say_refused`). A screen links it; nothing below.
+vike-errors-table = { path = "../vike-errors-table" }
+vike-backtesthub-client = { path = "../vike-backtesthub-client" }
+vike-hub-protocol = { path = "../vike-hub-protocol" }
+vike-config = { path = "../vike-config" }           # the default addresses, the ack wait's default
+vike-paths = { path = "../vike-paths" }             # the transcript's `TRACE_SUBDIR`; already in this graph through vike-boot
+vike-catalog = { path = "../vike-catalog" }         # the venue gate's `split_perp`
+vike-venues = { path = "../vike-venues" }           # the venue gate's `lane_twin`; the transcript's strict rule (`secret_names`) and planted names
+vike-change-journal = { path = "../vike-change-journal" } # the transcript's `Proc`
+vike-model = { path = "../vike-model" }
+vike-buildinfo = { path = "../vike-buildinfo" }     # `--version`'s build identity
+vike-utility = { path = "../vike-utility", features = ["cli", "serde"] } # `vike_utility::cli` (decision 0155), `calendar`, `serde_fields`
+clap = { workspace = true }
+serde_json = { workspace = true }
+# The protocol (`src/rmcp_seam.rs`, `src/rmcp_wire.rs`), and the two things those files name beside it:
+# this crate's runtime is one thread, so `rt` and not the workspace's `rt-multi-thread`.
+rmcp = { workspace = true }
+tokio = { version = "1", default-features = false, features = ["rt", "sync", "macros"] }
+serde = { workspace = true }
+# Each tool's `inputSchema`, from its struct (`src/tool_args.rs`). Already in `rmcp`'s tree.
+schemars = { workspace = true }
+
+[dev-dependencies]
+# The in-process and the shipped-binary suites stand real daemons up on loopback, as `vike-trader`'s did.
+vike-backtesthub = { path = "../vike-backtesthub", features = ["test-support"] }
+# The stand-in `src/tests/research_tools.rs` hands `serve_with_stand_ins` (the shipped files compiled in the
+# dev-only strategy-lab crate). A DEV edge only; the build forced it when the library stopped naming a builder.
+vike-strategy-lab = { path = "../vike-strategy-lab" }
+# `test-support`: `vike_tradehub::test_support::spawn_paper_node`, the paper node `src/node_drop_tests.rs` and the
+# goldens stand up (the same one `vike-trader`'s suites do).
+vike-tradehub = { path = "../vike-tradehub", features = ["test-support"] }
+vike-backtesthub-client = { path = "../vike-backtesthub-client", features = ["test-support"] } # `test_support::spawn_fake_peer`: the scripted backtesthub of `src/tests/strategy_files.rs`
+vike-tradehub-client = { path = "../vike-tradehub-client", features = ["test-support"] } # `test_support::strategy_node`: a node that answers NOT NOW
+vike-tradehub-core = { path = "../vike-tradehub-core", features = ["test-support"] } # `test_support::paper_maker::outcome_spec`: the boot mount row `src/node_drop_tests.rs` states
+vike-log = { path = "../vike-log", features = ["test-support"] }
+vike-data = { path = "../vike-data", features = ["test-support"] }
+vike-secrets = { path = "../vike-secrets", features = ["test-support"] }
+# The authoring tools' answers held to the server's own host (`src/tests/research_tools.rs`): what it binds,
+# what it holds back, what a template declares. DEV edges only: the program links no Rhai engine.
+vike-rhai = { path = "../vike-rhai" }
+vike-indicators = { path = "../vike-indicators" }
+# `src/tests/research_tools.rs` reads a saved search's report the way every reader does, made from its results
+# container (`vike_runs::read_document`). A DEV edge only: the program reads no run directory.
+vike-runs = { path = "../vike-runs" }
+tempfile = { workspace = true }
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true
+
+# ─── `cargo binstall` — install the RELEASED binary instead of compiling the workspace ───────────
+#
+# The same tables as `crates/vike-trader/Cargo.toml`, which carries the argument: LINUX only.
+#
+#     cargo binstall --git https://github.com/vike-io/vike-trader vike-mcp
+#
+# ⚠ NO WINDOWS ROW since 2026-11-24: `vike-mcp.exe` is retired (the owner; MCP on Windows is
+# `vike-desktop.exe --mcp`), so no release carries the asset a Windows row would render. A Windows
+# host falls through to `compile` (`cargo install` from the clone), the answer for a platform the
+# release does not build.
+[package.metadata.binstall]
+pkg-fmt = "bin"
+bin-dir = "{ bin }{ binary-ext }"
+disabled-strategies = ["quick-install"]
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }{ archive-suffix }"

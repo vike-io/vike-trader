@@ -1,0 +1,76 @@
+# vike-accesshub — the door (docs/decisions/0320-the-door-outward-vike-accesshub-serves-mcp-over-https-at-most-backtester-and-trades-nothing.md),
+# MCP over HTTPS for the research cloud's users, as its own unit.
+#
+# It serves the MCP server's research tools at `/mcp` and dials the datahub and the backtesthub alone, as its own
+# device `server/accesshub` (role `backtester`): no order tool, no tradehub, no gatewayhub, no venue. Every value it
+# reads is a row of <project>/settings/rows (decision 0111), none from this file: no host, port, certificate path or
+# domain of any box is written here. With no `config.accesshub_addr` row the door is OFF: the process says so and exits
+# 0, and the unit stays inactive. A non-loopback address starts only with TLS, a closed fence and the keys that check a
+# pass (decision 0320's verdict 5).
+#
+# Exit 78 (`RestartPreventExitStatus=78`): the boot refused (a retired variable, an illegal row, no device key), or a
+# start check did (an address that does not resolve or bind, a TLS file that does not load, a public address without
+# TLS, fence or keys). A restart cannot help, so systemd does not try; fix it and `systemctl restart vike-accesshub`.
+#
+# The write grant is the Telegram channel's three sub-directories, no wider: `settings/state` for its rolling log, and
+# the two database directories because SQLite writes its `-wal`/`-shm` beside a database even to read it (its device
+# key at boot, its rows). This process writes no row, and its boot fence (`crates/vike-boot/src/fence.rs`'s `rules`)
+# narrows it further once its key is read. No `AF_UNIX`: the door listens and dials over TCP alone, and its fence
+# refuses a unix socket anyway.
+#
+# `After=` the datahub and the backtesthub, its two hubs: ordering only, so a shutdown stops the door first. There is
+# deliberately no `Wants=`/`Requires=` on either, so a start of this unit starts neither.
+#
+# Installed by hand, like every unit here. A deploy (`deploy/docker/vikectl`'s `DEPLOY_UNITS`) restarts it with the
+# roster but NEVER pre-flights it and never waits for its ready line (`cmd_deploy`): its probe would bind the live
+# port, and a door that refuses parks alone and fails no deploy (the owner, 2026-12-09: a broken beta does not stop
+# the deploy).
+[Unit]
+Description=vike-accesshub — the door: MCP over HTTPS, the research tools only, dialling the datahub and the backtesthub
+After=network-online.target vike-datahub.service vike-backtesthub.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/vike-<unit>
+ExecStart=/srv/vike-<unit>/bin/vike-backend accesshub
+ExecStartPre=/srv/vike-<unit>/bin/vike-trader config check
+Environment=VIKE_SETTINGS_DIR=/srv/vike-<unit>/settings
+MemoryMax=1G
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=78
+KillSignal=SIGTERM
+TimeoutStopSec=45
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=true
+ReadWritePaths=/srv/vike-<unit>/settings/state /srv/vike-<unit>/settings/db /srv/vike-<unit>/settings/rows
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @obsolete @mount @module @reboot @swap @raw-io @debug @clock @cpu-emulation
+# ⚠ …and the three Landlock calls plus `seccomp` (`@sandbox`): this daemon closes its own FENCE at boot
+# (`crates/vike-boot/src/fence.rs`), in-process. systemd 255's `@system-service` does not include them, and a call
+# outside the allow-list KILLS the process: without this line the daemon dies at its first start.
+SystemCallFilter=@sandbox
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+UMask=0077
+
+[Install]
+WantedBy=default.target

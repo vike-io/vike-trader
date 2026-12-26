@@ -1,0 +1,139 @@
+[package]
+name = "vike-strategy-sandbox"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # proprietary — never to crates.io
+description = "The `vike-backend strategy-sandbox` verb: the one process that loads a Rust strategy file, after jailing itself (Landlock + seccomp + rlimits). `backtest` runs a whole backtesthub request inside the jail; `live` serves one mount's hooks to the tradehub that spawned it. No hub process loads a strategy file: only this one links the loader."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `daemon` — a headless
+# top-of-graph process, the shape `vike-strategy-builder` has: a verb of the multicall (layer 68), which
+# is the ONE crate that names this one. ⚠ It does NOT name `vike-backtesthub` (also 65, so the gate would
+# refuse it): the backtest half of a sandboxed run is the backtesthub's own code, handed in by the
+# dispatcher as a function (`BacktestServe`), so the backtesthub keeps no loader edge and this crate no
+# backtesthub edge.
+[package.metadata.vike]
+layer = 65
+
+[dependencies]
+# `Strategy<OrderBrokerSimulator>`, the boxed strategy a backtest builds from the loaded file (`BacktestServe`'s `build`).
+vike-model = { path = "../vike-model" }
+vike-simulator = { path = "../vike-simulator" }
+# THE LOADER (`loader::load`) and the host side of the C-ABI (`host::StrategyFileHost`). This crate is the only one
+# a shipped binary links it through: no hub names it.
+vike-rust-strategy = { path = "../vike-rust-strategy" }
+# The jail the child applies to itself before the load (`strategy_process_policy`, `StrategyProcessPolicy::apply`).
+vike-sandbox = { path = "../vike-sandbox" }
+# The child's console-only subscriber on stderr (`vike_log::init`, no file layer), started after the jail.
+vike-log = { path = "../vike-log" }
+# The live verb (`src/live.rs`, unit F5): the tradehub's protocol and serve loop (layer 35), so the two ends of
+# the pipe are one code; the mount facts cross the C-ABI as JSON text (`StrategyFileHost::new`'s third argument).
+vike-tradehub-core = { path = "../vike-tradehub-core" }
+# `LiveBroker`, the broker of a backtest's second build (`BacktestServe`'s, `run.events = "core"`): the file hosted on
+# the history core's own broker, mounted through `src/thread_slot.rs`'s `StrategyThreadSlot`. Layer 30, already under
+# `vike-tradehub-core`, so no package joins the lock.
+vike-core = { path = "../vike-core" }
+# `StrategyThreadSlot`'s one `error!` line (a handle dropped on another thread). Already in the lock.
+tracing = { workspace = true }
+# The rows `StrategyThreadSlot`'s hooks forward (`Bar`, `TickQuote`, `TickTrade`, `L2Book`). Layer 5; already a dev
+# edge below, so no package joins the lock.
+vike-marketdata = { path = "../vike-marketdata" }
+# The live verb's shared ring (`src/live.rs`, act 0): `RingShmChild::attach` maps the ring the tradehub handed as fd 1
+# BEFORE the jail, and `serve` speaks it. Layer 15, no vike-* crate; off Linux its types exist and none is made.
+vike-ring-shm = { path = "../vike-ring-shm" }
+# The sandbox's own refusals (`src/refusals.rs`), declared through `error_enum!` (layer 3).
+vike-utility = { path = "../vike-utility" }
+# `vike_errors::error_enum!`, which declares this crate's refusals with their catalog ids (decision 0319).
+vike-errors = { path = "../vike-errors" }
+serde_json = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# `stdio::dup2_stdout`: fd 1 pointed at stderr after the jail, so a strategy's own `println!` cannot write into the
+# protocol (`src/lib.rs`'s module doc, step 2; `src/live.rs`'s, act 2). A SAFE call: the workspace forbids
+# `unsafe`. Already in the lockfile through `vike-sandbox`; `stdio` adds no package.
+rustix = { workspace = true, features = ["stdio"] }
+
+# `tests/live_child.rs`, the live verb's production route: the real builder builds the probe files (a
+# level edge, dev only), and a real core mounts them (its venue client counts what reaches the venue).
+[dev-dependencies]
+vike-strategy-builder = { path = "../vike-strategy-builder" }
+# `vike_boot::descriptors`: `live_child` plays a hub and runs the boot's step 0 before it starts the child.
+vike-boot = { path = "../vike-boot" }
+# `live_child -- --cpu-per-hook`: `remote_strategy::use_shared_ring` (its `test-support`), the pipe and the ring
+# interleaved in one build. Widens the normal edge; no package joins the lock.
+vike-tradehub-core = { path = "../vike-tradehub-core", features = ["test-support"] }
+vike-execution = { path = "../vike-execution" }
+vike-risk = { path = "../vike-risk" }
+vike-marketdata = { path = "../vike-marketdata", features = ["test-support"] }
+vike-venues = { path = "../vike-venues" }
+# `study_child` (a research study FILE, end to end): the backtesthub's two halves (`study_sandbox`'s parent
+# and child, `harness_sim::HarnessSim`), and the fixture study `ma_cross` compiled into the test binary for
+# the direct run each sandboxed run is compared with — what it `use`s (the study surface) and the shared
+# doubles it is run against. DEV edges only: a dev-dependency may point level or up. `test-support`: `backtest_child`
+# plays the hub of a backtest run in the real verb (`strategy_sandbox::relay_over`, the parent's relay over the
+# child's pipes).
+vike-backtesthub = { path = "../vike-backtesthub", features = ["test-support"] }
+# `backtest_child`: the request it sends and the report it reads back (`proto::Request`, `report::ReportKindWire`).
+# Already linked through vike-backtesthub. A DEV edge.
+vike-backtesthub-client = { path = "../vike-backtesthub-client" }
+# `src/lib.rs`'s `a_refused_load_reaches_a_backtest_with_one_id`: the backtest's carrier of a load refusal
+# (`run::refusals::RefusalBacktestProfile::StrategyFileLoadRefused`, `HarnessError::message`), already in this graph through
+# `vike-backtesthub`. A DEV edge.
+vike-backtest = { path = "../vike-backtest" }
+# `book_listings` and `study_child`: the folders a study's backtest reads its strategy files from
+# (`vike_strategy::file::scan::StrategyRoots`, what `harness_sim::HarnessSim::new` takes), already in this graph through
+# `vike-backtesthub`. A DEV edge.
+vike-strategy = { path = "../vike-strategy" }
+vike-user-research = { path = "../vike-user-research" }
+# `study_child`: the fixture study `ma_cross` fills its report's known part by catalog id
+# (`vike_analytics::metric_catalog::MetricId`), part of the study surface. Already linked through vike-user-research.
+# `backtest_child`: a run's report (`results::TradingResults`) and the shared excursion law the core is held to
+# (`excursions::mae_mfe`).
+vike-analytics = { path = "../vike-analytics" }
+vike-data = { path = "../vike-data", features = ["test-support"] }
+vike-ml-training = { path = "../vike-ml-training", features = ["test-support"] }
+toml = { workspace = true }
+# `book_listings`: the base LightGBM parameters of a listing's recipe, read as the study hosts read them
+# (`study_dispatch::learner_params`); `study_child`: a Rhai study run directly (`rhai_study::RhaiStudy`), the
+# twin of its jailed run. Already linked through vike-backtesthub; no package joins the lock.
+vike-study-runner = { path = "../vike-study-runner" }
+# `study_child`: the run's script output (`ScriptOutput`) a jailed Rhai study's `print` reaches. Already linked
+# through vike-backtesthub; no package joins the lock.
+vike-rhai = { path = "../vike-rhai" }
+# `benches/sandbox_hook.rs`: the pipe's frame (`child_pipe::write_message` / `read_message`), as the tradehub and the
+# child write and read it; `backtest_child`: a refused run's answer (`refusal::HubRefusal`) and its id's number
+# (`catalog_id::number_of`). Already linked through vike-tradehub-core; no package joins the lock.
+vike-hub-protocol = { path = "../vike-hub-protocol" }
+
+# `harness = false`: the binary is also the CHILD it spawns (`strategy-sandbox live <builds> <artifact>`), which the
+# jail requires to start with one thread and three descriptors, as no libtest harness does.
+[[test]]
+name = "live_child"
+harness = false
+
+# The same, for a research study FILE (`strategy-sandbox study <builds> <sha>`).
+[[test]]
+name = "study_child"
+harness = false
+
+# The same child, for the book's listings: each one a study FILE under `content/book/listings/`, built, run
+# in the jail on the synthetic test tape, and its result compared with the page CI committed for it.
+[[test]]
+name = "book_listings"
+harness = false
+
+# The same, for the BACKTEST verb's several artifacts (`strategy-sandbox backtest <builds> <artifact>...`: a
+# portfolio's `.rs` mounts in one jail), an unlisted file beside them refused, and the descriptor ceiling measured
+# with eight of them.
+[[test]]
+name = "backtest_child"
+harness = false
+
+# A sandboxed mount's hook through the pipe and the interface's reads, per hook and per read (its module doc): the F0
+# rows `sandbox-hook` (`crates/vike-core/benches/core_stepper.sh`'s `f0`).
+[[bench]]
+name = "sandbox_hook"
+harness = false
+
+[lints]
+workspace = true

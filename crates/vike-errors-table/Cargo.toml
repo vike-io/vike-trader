@@ -1,0 +1,29 @@
+[package]
+name = "vike-errors-table"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false
+license.workspace = true
+description = "vike trading core — the GENERATED error directory (docs/decisions/0319-an-error-travels-as-its-catalog-id-and-typed-params-the-screen-renders-its-words.md): every catalog id the workspace's `error_enum!` tables declare, its number, its template and its param names, rendered from source by `just xtask errors-table` and held to it by a vike-ops drift gate; and `shown`, the one door a screen renders an error through. Linked by the screens alone (the CLI, the desktop, the tradehub client), so a new error rebuilds them and not the crates below."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `leaf`: it names the floor
+# (`vike-errors` and `vike-utility`, both 3) and the domain vocabulary (`vike-model`, 10), and sits below its lowest
+# consumer, `vike-tradehub-client` (25).
+[package.metadata.vike]
+layer = 15
+
+[dependencies]
+# `ErrorId`, `ParamValue` and `render_template`: the kit the table's rows and its one door are written in.
+vike-errors = { path = "../vike-errors" }
+# `fnv::fnv1a64` (an id word's number) and `errors::render_refusal`/`render_refusal_or_text` (the one form a person
+# reads, and today's text when the table cannot render).
+vike-utility = { path = "../vike-utility" }
+# `teach_param_vocabularies`: the words of a venue's and an enum value's code (`vike_errors::Vocabulary`), taught
+# before the table renders an error a producer in ANOTHER process made. Every screen that links this table links
+# vike-model already, so the edge rebuilds nothing more.
+vike-model = { path = "../vike-model" }
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true
