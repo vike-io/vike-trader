@@ -1,0 +1,43 @@
+[package]
+name = "vike-ml-agent-training"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike research — the environments an agent is trained in over the backtest simulator: the reinforcement-learning environment (`AgentEnvironment`, one unmodified engine run per episode, an action per hook) and the hedging environment on it (`HedgingEnvironment`, an option held to expiry) with its training rows. A research study FILE names it (decision 0291); it opens no store, reads no environment and names no venue."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `engine`, one hop over
+# the domain-stacked band: a crate composed over a layer-25 crate, `vike-simulator`, whose public API every episode
+# drives. 30 is the ARITHMETIC FLOOR (its other edges sit at 15 and below), and at equal rank it can name neither
+# `vike-backtest` nor `vike-core`. It left `vike-simulator` on 2026-12-14 (decision 0291's amendment).
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 30
+
+[dependencies]
+# The event engine an episode runs unmodified (`StrategyEngine::new`, `run`, `run_ticks`, `TickEvent`, the
+# `OrderBroker` seam on `OrderBrokerSimulator`) and `StrategyEngineConfig`, the factory an environment takes.
+vike-simulator = { path = "../vike-simulator" }
+# `TradingRecord`, an ended episode's whole backtest result.
+vike-analytics = { path = "../vike-analytics" }
+# `hedge_features`, the hedging environment's one feature law, and `intrinsic`, the expiry's law the option leg
+# settles by.
+vike-options = { path = "../vike-options" }
+# `Bar`, the tick and book types an observation carries, and `OptionKind`.
+vike-marketdata = { path = "../vike-marketdata" }
+# The strategy seam the agent's seat implements (`Strategy`, `OrderBroker`, `Fill`, `OrderEvent`) and
+# `ContractValue`, the valuation a hedge must have.
+vike-model = { path = "../vike-model" }
+# `fnv`: the seed picks an episode's start by its FNV-1a digest, so this crate needs no RNG (it is in the clock
+# pin's determinism scope).
+vike-utility = { path = "../vike-utility" }
+
+[dev-dependencies]
+# `vike_simulator::test_support`'s bar and tick builders, for the unit tests and `tests/rl_hedging_digest.rs`. A
+# DEV edge with the feature, never a normal one.
+vike-simulator = { path = "../vike-simulator", features = ["test-support"] }
+# The latency and queue models the tick-lane tests opt in (`vike_fills::latency`, `vike_fills::queue_model`).
+vike-fills = { path = "../vike-fills" }
+
+[lints]
+workspace = true

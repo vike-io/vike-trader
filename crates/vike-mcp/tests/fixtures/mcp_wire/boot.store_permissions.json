@@ -1,0 +1,17 @@
+{
+  "argv": [],
+  "case": "boot.store_permissions",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": {
+    "<lines>": [
+      "<program>: ⚠ <scratch>/settings/rows/settings.db holds the accounts, settings and access keys, and the deployment's own credentials in PLAINTEXT (the archive download keys, alert webhooks, bot tokens, data-provider API keys; the venue key values are in keys.db) and is readable beyond its owner (mode 0644); run `chmod 600 <scratch>/settings/rows/settings.db` — unless the group bits are an ACL mask (`getfacl <scratch>/settings/rows/settings.db` shows who is granted), which that chmod would revoke",
+      "<program>: ⚠ <scratch>/settings/rows/settings.db holds the accounts, settings and access keys, and the deployment's own credentials in PLAINTEXT (the archive download keys, alert webhooks, bot tokens, data-provider API keys; the venue key values are in keys.db) and is readable beyond its owner (mode 0644); run `chmod 600 <scratch>/settings/rows/settings.db` — unless the group bits are an ACL mask (`getfacl <scratch>/settings/rows/settings.db` shows who is granted), which that chmod would revoke",
+      ""
+    ]
+  },
+  "stdout": "",
+  "what": "a store a stranger could read is reported on stderr, and the server starts"
+}

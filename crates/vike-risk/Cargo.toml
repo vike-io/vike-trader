@@ -1,0 +1,45 @@
+[package]
+name = "vike-risk"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike trading core — every RISK RULE in one crate (decision 0322): the pre-trade gate, the margin-call rule, the pool (liquidation) law, the mount-budget rules, the account drawdown latch and price trust. Figures in, verdict out: no network, journal, clock, log or I/O; its callers gather the inputs and apply the verdicts."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Below vike-execution (20), which
+# calls the gate, so it names no vike-execution type. Every NORMAL (non-dev) vike-* dependency of this crate must declare
+# a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 15
+
+[dependencies]
+# The risk CONFIG stays in vike-model (decision 0114): `RiskLimits`, `ProfileRisk`, `OrderRequest`, `OrderDenial`,
+# `AccountTier`, `MarginMode`, `MarginCallConfig`.
+vike-model = { path = "../vike-model" }
+# `Symbol` (the latch's currency key) and `L2Book` (the impact check).
+vike-marketdata = { path = "../vike-marketdata" }
+# The formula floor (decision 0294): `CompensatedSum`, `compensated_sum`, `drawdown_fraction`.
+vike-math = { path = "../vike-math" }
+# `vike_errors::error_enum!`: the gate's refusals carry their catalog ids (decision 0319).
+vike-errors = { path = "../vike-errors" }
+# The macro's EXPANSION names `vike_utility` (`word_enum!`, `errors::Declared`): layer 3, std only.
+vike-utility = { path = "../vike-utility" }
+
+[dev-dependencies]
+# The gate suites' order keys (`vike_model::test_support::key`).
+vike-model = { path = "../vike-model", features = ["test-support"] }
+# `RiskLimits`' serde round trip (`src/tests/price_collar.rs`).
+serde_json = { workspace = true }
+# Self-referential dev-dep, the `vike-execution` idiom: it turns `test-support` on for THIS crate's own `tests/`
+# targets (an integration test compiles the lib WITHOUT `cfg(test)`). The layer gate discounts a self-edge.
+vike-risk = { path = ".", features = ["test-support"] }
+
+[features]
+# The workspace's "one owned double behind a `test-support` feature" convention: `DrawdownLatch::set_first_peak`, the
+# one write a test makes to the latch's state from outside it. Turned on by a DEV edge only (this crate's own tests,
+# vike-core's latch suites), never on a normal one (`crates/vike-ops/tests/architecture/test_surface_gate.rs`).
+test-support = []
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true

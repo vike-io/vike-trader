@@ -1,0 +1,50 @@
+[package]
+name = "vike-backtest-vectorized"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike's ONE vectorized backtest kernel (VectorBacktestEngine, fast_portfolio_backtest, Matrix): a history-only run of target weights over a time×symbol bar matrix, market orders filled at the next bar's open, charged the event engine's costs through vike-fills. No intrabar stop, bracket, cash gate or liquidation; not the live path. Out of vike-simulator (2026-12-23), moved unchanged."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `domain-stacked` — one
+# hop over the domain band: a crate composed of layer-20 pieces. The normal-dependency ceiling is `vike-fills` and
+# `vike-execution` (20); `vike-analytics` (15), `vike-model` (10), `vike-marketdata` (5) and `vike-math` (2) sit under it. 25, the rank of
+# `vike-simulator` it left, so the move changes no rank a consumer meets. No normal consumer: a research study FILE
+# names it (the study template), and the simulator's parity tests and `vike-backtest`'s bench reach it by dev edges.
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 25
+
+[dependencies]
+# The cost type (`Costs`, `CommissionSchedule`, `OrderCommissions`), the trade fold (`Trade`, `TradeFold`), and what a
+# converted run books by: `ContractValue::in_account`, `QuoteRate`, `is_covered_reduce`, `OrderDrop`.
+vike-model = { path = "../vike-model" }
+# `Bar`, what `VectorBacktestEngine::run_over_bars` reads a leg's columns from.
+vike-marketdata = { path = "../vike-marketdata" }
+# The compensated sum the equity's unrealized PnL is summed by (decision 0294).
+vike-math = { path = "../vike-math" }
+# `TradingRecord`, what a run returns, the event engine's own result type.
+vike-analytics = { path = "../vike-analytics" }
+# The event engine's cost calls (`broker_sim::commission`, the adverse fill, `market_impact`), so both engines
+# charge one law.
+vike-fills = { path = "../vike-fills" }
+# `delta_equity`, the one equity law the event engine and the live core compute too, and `ConversionSeries`, the
+# rate law `VectorBacktestEngine::run_with_conversions` books by (decision 0243). No default features, as the
+# simulator takes it: the lane senders (`runtime`: `tokio`) are a live process's, so this crate links no async runtime.
+vike-execution = { path = "../vike-execution", default-features = false }
+# `vike_errors::error_enum!` (layer 3, already in this crate's closure through vike-model): the kernel's refusals
+# are typed (`src/refusals.rs`), each with its catalog id (decision 0319), and add no package. The macro's
+# expansion names `vike_utility`.
+vike-errors = { path = "../vike-errors" }
+vike-utility = { path = "../vike-utility" }
+
+[dev-dependencies]
+# `vike_utility::libm_walk`, the shared source parser `tests/libm_platform_probe.rs` reads `src/` with (decision
+# 0074), behind vike-utility's `test-support`. A DEV edge with the feature, never a normal one.
+vike-utility = { path = "../vike-utility", features = ["test-support"] }
+# `tests/conversion.rs`'s property: a constant power-of-two rate is an exact change of unit. Workspace-pinned; a
+# dev-dependency only.
+proptest = { workspace = true }
+
+[lints]
+workspace = true

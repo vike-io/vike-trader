@@ -1,0 +1,185 @@
+{
+  "argv": [
+    "--backtest-addr",
+    "<daemon-addr>",
+    "--addr",
+    "127.0.0.1:1"
+  ],
+  "case": "protocol.last_backtest",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "profile": "answer-backtest"
+          },
+          "name": "run_backtest"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "report": {
+              "at_or_above": 0,
+              "data_warnings": [],
+              "p_value": 1.0,
+              "permuted_scores": [],
+              "real_params": null,
+              "real_score": 0.0,
+              "seed": 0,
+              "strategy_file": "answer-backtest",
+              "strategy_sha256": "",
+              "trained": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "resources/read",
+        "params": {
+          "uri": "vike://backtest/last"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "contents": [
+            {
+              "mimeType": "application/json",
+              "text": {
+                "<lines>": [
+                  "{",
+                  "  \"report\": {",
+                  "    \"at_or_above\": 0,",
+                  "    \"data_warnings\": [],",
+                  "    \"p_value\": 1.0,",
+                  "    \"permuted_scores\": [],",
+                  "    \"real_params\": null,",
+                  "    \"real_score\": 0.0,",
+                  "    \"seed\": 0,",
+                  "    \"strategy_file\": \"answer-backtest\",",
+                  "    \"strategy_sha256\": \"\",",
+                  "    \"trained\": false",
+                  "  }",
+                  "}"
+                ]
+              },
+              "uri": "vike://backtest/last"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "profile": "answer-sweep"
+          },
+          "name": "run_sweep"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "sweep": {
+              "at_or_above": 0,
+              "data_warnings": [],
+              "p_value": 1.0,
+              "permuted_scores": [],
+              "real_params": null,
+              "real_score": 0.0,
+              "seed": 0,
+              "strategy_file": "answer-sweep",
+              "strategy_sha256": "",
+              "trained": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "resources/read",
+        "params": {
+          "uri": "vike://backtest/last"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "contents": [
+            {
+              "mimeType": "application/json",
+              "text": {
+                "<lines>": [
+                  "{",
+                  "  \"report\": {",
+                  "    \"at_or_above\": 0,",
+                  "    \"data_warnings\": [],",
+                  "    \"p_value\": 1.0,",
+                  "    \"permuted_scores\": [],",
+                  "    \"real_params\": null,",
+                  "    \"real_score\": 0.0,",
+                  "    \"seed\": 0,",
+                  "    \"strategy_file\": \"answer-backtest\",",
+                  "    \"strategy_sha256\": \"\",",
+                  "    \"trained\": false",
+                  "  }",
+                  "}"
+                ]
+              },
+              "uri": "vike://backtest/last"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "what": "a deferred run's answer, and `vike://backtest/last` after it"
+}

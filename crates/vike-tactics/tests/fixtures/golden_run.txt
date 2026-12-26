@@ -1,0 +1,2278 @@
+== exits, reference
+1400 100.33
+1401 100.24
+  Place { handle: "free#1", side: 1, qty: 0.5, order: Limit { price: 99.24 }, reduce_only: false }
+1402 100.55
+1403 101.13
+1404 101.56
+  Place { handle: "L#2", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#3", side: -1, qty: 2.0, order: Stop { trigger: 100.06 } }
+  Leg { joins: Some("X#3"), handle: "X#4", side: -1, qty: 2.0, order: Limit { price: 103.56 } }
+1405 100.63
+ fill Some("L#2") X 1 2.0 @ 100.63
+  Leg { joins: None, handle: "T#5", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.13) } }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(98.63) }
+  Cancel { handle: "X#4" }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.63) }
+  Leg { joins: Some("X#3"), handle: "X#6", side: -1, qty: 2.0, order: Limit { price: 103.13 } }
+1406 100.62
+ end L#2 Filled
+ end X#4 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#7", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.03, limit: Some(101.03) } }
+1407 100.32
+  Place { handle: "ice#8", side: -1, qty: 1.0, order: Iceberg { price: 101.82, display: 0.5 }, reduce_only: false }
+1408 100.72
+  Place { handle: "S#9", side: -1, qty: 3.0, order: Stop { trigger: 100.22 }, reduce_only: false }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.72) }
+  Modify { handle: "X#6", qty: Some(2.0), price: Some(103.22), trigger: None }
+1409 100.65
+1410 101.5
+ fill Some("touch#7") X -1 2.0 @ 101.5
+  Cancel { handle: "X#3" }
+  Cancel { handle: "T#5" }
+  Cancel { handle: "X#6" }
+1411 101.94
+ end touch#7 Filled
+ end X#3 Canceled { cause: User, error: None }
+ end T#5 Canceled { cause: User, error: None }
+ end X#6 Canceled { cause: User, error: None }
+ fill Some("ice#8") X -1 1.0 @ 101.94
+  Modify { handle: "S#9", qty: Some(1.0), price: None, trigger: None }
+1412 102.12
+ end ice#8 Filled
+1413 102.16
+  Modify { handle: "free#1", qty: Some(0.5), price: Some(101.16), trigger: None }
+1414 102.57
+  Place { handle: "drop #10", side: 1, qty: 1.0, order: Market, reduce_only: true }
+  Deny { handle: "bad#11", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1415 102.7
+ end bad#11 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill Some("drop #10") X 1 1.0 @ 102.7
+  Modify { handle: "S#9", qty: Some(3.0), price: None, trigger: None }
+1416 101.68
+ end drop #10 Filled
+  Place { handle: "L#12", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#13", side: -1, qty: 2.0, order: Stop { trigger: 100.18 } }
+  Leg { joins: Some("X#13"), handle: "X#14", side: -1, qty: 2.0, order: Limit { price: 103.68 } }
+  Place { handle: "Z#15", side: 1, qty: 1.0, order: Limit { price: 100.88 }, reduce_only: false }
+  Place { handle: "W#16", side: -1, qty: 3.0, order: Limit { price: 102.48 }, reduce_only: false }
+1417 102.01
+ fill Some("L#12") X 1 2.0 @ 102.01
+  Leg { joins: None, handle: "T#17", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(102.51) } }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.01) }
+  Cancel { handle: "X#14" }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(101.01) }
+  Leg { joins: Some("X#13"), handle: "X#18", side: -1, qty: 2.0, order: Limit { price: 104.51 } }
+1418 101.73
+ end L#12 Filled
+ end X#14 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#19", side: -1, qty: 2.0, order: TakeProfit { trigger: 102.41, limit: Some(102.41) } }
+1419 101.08
+ fill Some("free#1") X 1 0.5 @ 101.08
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(99.08) }
+  Cancel { handle: "X#18" }
+  Place { handle: "ice#20", side: -1, qty: 1.0, order: Iceberg { price: 102.58, display: 0.5 }, reduce_only: false }
+1420 101.3
+ end free#1 Filled
+ end X#18 Canceled { cause: User, error: None }
+  Modify { handle: "S#9", qty: Some(3.5), price: None, trigger: Some(100.8) }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.3) }
+  Leg { joins: Some("X#13"), handle: "X#21", side: -1, qty: 2.0, order: Limit { price: 103.8 } }
+1421 101.43
+1422 101.09
+  AtClose { handle: "drop L#22", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L#22") X -1 0.5 @ 101.09
+1423 100.83
+ end drop L#22 Filled
+ fill Some("Z#15") X 1 1.0 @ 100.83
+  Cancel { handle: "W#16" }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(98.83) }
+  Cancel { handle: "X#21" }
+  Place { handle: "drop L#23", side: -1, qty: 1.0, order: Market, reduce_only: true }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(99.83) }
+  Leg { joins: Some("X#13"), handle: "X#24", side: -1, qty: 1.5, order: Limit { price: 103.33 } }
+1424 101.68
+ end Z#15 Filled
+ end W#16 Canceled { cause: User, error: None }
+ end X#21 Canceled { cause: User, error: None }
+ fill Some("drop L#23") X -1 1.0 @ 101.68
+1425 101.78
+ end drop L#23 Filled
+  Place { handle: "free#25", side: 1, qty: 0.5, order: Limit { price: 100.78 }, reduce_only: false }
+1426 100.8
+ fill Some("S#9") X -1 3.5 @ 100.8
+  Cancel { handle: "X#13" }
+  Cancel { handle: "T#17" }
+  Cancel { handle: "touch#19" }
+  Cancel { handle: "X#24" }
+  Leg { joins: None, handle: "S#26", side: 1, qty: 1.5, order: Stop { trigger: 101.81 } }
+  Leg { joins: Some("S#26"), handle: "S#27", side: 1, qty: 1.5, order: Limit { price: 99.28 } }
+  Place { handle: "drop #28", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1427 100.33
+ end S#9 Filled
+ end X#13 Canceled { cause: User, error: None }
+ end T#17 Canceled { cause: User, error: None }
+ end touch#19 Canceled { cause: User, error: None }
+ end X#24 Canceled { cause: User, error: None }
+ fill Some("free#25") X 1 0.5 @ 100.33
+ fill Some("drop #28") X 1 1.0 @ 100.33
+  Cancel { handle: "S#26" }
+  Cancel { handle: "S#27" }
+1428 99.77
+ end free#25 Filled
+ end S#26 Canceled { cause: User, error: None }
+ end S#27 Canceled { cause: User, error: None }
+  Place { handle: "L#29", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#30", side: -1, qty: 2.0, order: Stop { trigger: 98.27 } }
+  Leg { joins: Some("X#30"), handle: "X#31", side: -1, qty: 2.0, order: Limit { price: 101.77 } }
+1429 98.99
+ fill Some("L#29") X 1 2.0 @ 98.99
+  Leg { joins: None, handle: "T#32", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(99.49) } }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(96.99) }
+  Cancel { handle: "X#31" }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(97.99) }
+  Leg { joins: Some("X#30"), handle: "X#33", side: -1, qty: 2.0, order: Limit { price: 101.49 } }
+1430 100.04
+ end L#29 Filled
+ end X#31 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#34", side: -1, qty: 2.0, order: Market }
+1431 100.02
+ fill Some("touch#34") X -1 2.0 @ 100.02
+  Cancel { handle: "X#30" }
+  Cancel { handle: "T#32" }
+  Cancel { handle: "X#33" }
+  Cancel { handle: "ice#20" }
+  Place { handle: "ice#35", side: -1, qty: 1.0, order: Iceberg { price: 101.52, display: 0.5 }, reduce_only: false }
+1432 100.49
+ end touch#34 Filled
+ end X#30 Canceled { cause: User, error: None }
+ end T#32 Canceled { cause: User, error: None }
+ end X#33 Canceled { cause: User, error: None }
+ end ice#20 Canceled { cause: User, error: None }
+  Place { handle: "S#36", side: -1, qty: 1.0, order: Stop { trigger: 99.99 }, reduce_only: false }
+1433 100.16
+  Place { handle: "Z#37", side: 1, qty: 1.0, order: Limit { price: 99.36 }, reduce_only: false }
+  Place { handle: "W#38", side: -1, qty: 1.0, order: Limit { price: 100.96 }, reduce_only: false }
+1434 100.2
+1435 100.58
+1436 99.66
+ fill Some("S#36") X -1 1.0 @ 99.66
+  Leg { joins: None, handle: "S#39", side: 1, qty: 1.0, order: Stop { trigger: 100.66 } }
+  Leg { joins: Some("S#39"), handle: "S#40", side: 1, qty: 1.0, order: Limit { price: 98.16 } }
+1437 100.48
+ end S#36 Filled
+ fill Some("drop #28") X 1 0.5 @ 100.48
+ fill None X 1 0.25 @ 100.48
+  Place { handle: "free#41", side: 1, qty: 0.5, order: Limit { price: 99.48 }, reduce_only: false }
+  Deny { handle: "bad#42", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1438 99.58
+ end drop #28 Filled
+ end bad#42 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+  Place { handle: "drop #43", side: 1, qty: 0.25, order: Market, reduce_only: true }
+1439 100.24
+ fill Some("drop #43") X 1 0.25 @ 100.24
+  Cancel { handle: "S#39" }
+  Cancel { handle: "S#40" }
+1440 99.45
+ end drop #43 Filled
+ end S#39 Canceled { cause: User, error: None }
+ end S#40 Canceled { cause: User, error: None }
+ fill Some("free#41") X 1 0.5 @ 99.45
+1441 99.87
+ end free#41 Filled
+1442 100.26
+1443 100.36
+  Cancel { handle: "ice#35" }
+  Place { handle: "ice#44", side: -1, qty: 1.0, order: Iceberg { price: 101.86, display: 0.5 }, reduce_only: false }
+1444 100.57
+ end ice#35 Canceled { cause: User, error: None }
+  Place { handle: "S#45", side: -1, qty: 1.5, order: Stop { trigger: 100.07 }, reduce_only: false }
+1445 101.16
+ fill Some("W#38") X -1 1.0 @ 101.16
+  Cancel { handle: "Z#37" }
+  Modify { handle: "S#45", qty: Some(1.0), price: None, trigger: None }
+1446 100.57
+ end W#38 Filled
+ end Z#37 Canceled { cause: User, error: None }
+1447 99.79
+ fill Some("S#45") X -1 1.0 @ 99.79
+  Leg { joins: None, handle: "S#46", side: 1, qty: 1.0, order: Stop { trigger: 100.79 } }
+  Leg { joins: Some("S#46"), handle: "S#47", side: 1, qty: 1.0, order: Limit { price: 98.29 } }
+1448 100.44
+ end S#45 Filled
+1449 101.15
+ fill Some("S#46") X 1 1.0 @ 101.15
+  Cancel { handle: "S#47" }
+  Place { handle: "free#48", side: 1, qty: 0.5, order: Limit { price: 100.15 }, reduce_only: false }
+1450 101.08
+ end S#46 Filled
+ end S#47 Canceled { cause: User, error: None }
+  Place { handle: "drop #49", side: 1, qty: 0.5, order: Market, reduce_only: true }
+  Place { handle: "Z#50", side: 1, qty: 1.0, order: Limit { price: 100.28 }, reduce_only: false }
+1451 101.76
+ fill Some("drop #49") X 1 0.5 @ 101.76
+1452 101.4
+ end drop #49 Filled
+  Place { handle: "L#51", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#52", side: -1, qty: 2.0, order: Stop { trigger: 99.9 } }
+  Leg { joins: Some("X#52"), handle: "X#53", side: -1, qty: 2.0, order: Limit { price: 103.4 } }
+1453 101.27
+ fill Some("L#51") X 1 2.0 @ 101.27
+  Leg { joins: None, handle: "T#54", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.77) } }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.27) }
+  Cancel { handle: "X#53" }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(100.27) }
+  Leg { joins: Some("X#52"), handle: "X#55", side: -1, qty: 2.0, order: Limit { price: 103.77 } }
+1454 100.44
+ end L#51 Filled
+ end X#53 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#56", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.67, limit: Some(101.67) } }
+1455 100.3
+  Cancel { handle: "ice#44" }
+  Place { handle: "ice#57", side: -1, qty: 1.0, order: Iceberg { price: 101.8, display: 0.5 }, reduce_only: false }
+1456 100.71
+ end ice#44 Canceled { cause: User, error: None }
+  Place { handle: "S#58", side: -1, qty: 3.0, order: Stop { trigger: 100.21 }, reduce_only: false }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.71) }
+  Modify { handle: "X#55", qty: Some(2.0), price: Some(103.21), trigger: None }
+1457 101.44
+1458 100.4
+  AtClose { handle: "drop L#59", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L#59") X -1 0.5 @ 100.4
+1459 99.79
+ end drop L#59 Filled
+ fill Some("free#48") X 1 0.5 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+  Cancel { handle: "X#55" }
+ fill Some("Z#50") X 1 1.0 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+ fill Some("S#58") X -1 1.5 @ 99.79
+  Cancel { handle: "X#52" }
+  Cancel { handle: "T#54" }
+  Cancel { handle: "touch#56" }
+  Modify { handle: "S#58", qty: Some(3.0), price: None, trigger: None }
+1460 99.3
+ end free#48 Filled
+ end X#55 Canceled { cause: User, error: None }
+ end Z#50 Filled
+ end X#52 Canceled { cause: User, error: None }
+ end T#54 Canceled { cause: User, error: None }
+ end touch#56 Canceled { cause: User, error: None }
+ fill Some("S#58") X -1 3.0 @ 99.3
+  Deny { handle: "bad#60", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1461 98.8
+ end S#58 Filled
+ end bad#60 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill None X 1 0.75 @ 98.8
+  Place { handle: "free#61", side: 1, qty: 0.5, order: Limit { price: 97.8 }, reduce_only: false }
+1462 98.13
+  Place { handle: "drop #62", side: 1, qty: 0.75, order: Market, reduce_only: true }
+1463 97.52
+ fill Some("free#61") X 1 0.5 @ 97.52
+ fill Some("drop #62") X 1 0.25 @ 97.52
+1464 98.08
+ end free#61 Filled
+  Place { handle: "L#63", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#64", side: -1, qty: 2.0, order: Stop { trigger: 96.58 } }
+  Leg { joins: Some("X#64"), handle: "X#65", side: -1, qty: 2.0, order: Limit { price: 100.08 } }
+1465 97.42
+ fill Some("L#63") X 1 2.0 @ 97.42
+  Leg { joins: None, handle: "T#66", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(97.92) } }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(95.42) }
+  Cancel { handle: "X#65" }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(96.42) }
+  Leg { joins: Some("X#64"), handle: "X#67", side: -1, qty: 2.0, order: Limit { price: 99.92 } }
+1466 98.53
+ end L#63 Filled
+ end X#65 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#68", side: -1, qty: 2.0, order: Market }
+1467 97.82
+ fill Some("T#66") X -1 2.0 @ 97.82
+  Cancel { handle: "X#64" }
+  Cancel { handle: "X#67" }
+  Cancel { handle: "touch#68" }
+  Cancel { handle: "ice#57" }
+  Place { handle: "ice#69", side: -1, qty: 1.0, order: Iceberg { price: 99.32, display: 0.5 }, reduce_only: false }
+  Place { handle: "Z#70", side: 1, qty: 1.0, order: Limit { price: 97.02 }, reduce_only: false }
+  Place { handle: "W#71", side: -1, qty: 1.0, order: Limit { price: 98.62 }, reduce_only: false }
+1468 97.22
+ end T#66 Filled
+ end X#64 Canceled { cause: User, error: None }
+ end X#67 Canceled { cause: User, error: None }
+ end touch#68 Canceled { cause: User, error: None }
+ end ice#57 Canceled { cause: User, error: None }
+  Place { handle: "S#72", side: -1, qty: 1.0, order: Stop { trigger: 96.72 }, reduce_only: false }
+1469 97.05
+1470 97.61
+1471 98.73
+ fill Some("W#71") X -1 1.0 @ 98.73
+  Cancel { handle: "Z#70" }
+1472 99.02
+ end W#71 Filled
+ end Z#70 Canceled { cause: User, error: None }
+ fill Some("drop #62") X 1 0.5 @ 99.02
+1473 98.84
+ end drop #62 Filled
+  Place { handle: "free#73", side: 1, qty: 0.5, order: Limit { price: 97.84 }, reduce_only: false }
+1474 99.46
+ fill Some("ice#69") X -1 1.0 @ 99.46
+  Place { handle: "drop #74", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1475 98.67
+ end ice#69 Filled
+ fill Some("drop #74") X 1 0.75 @ 98.67
+1476 97.95
+ fill Some("drop #74") X 1 0.75 @ 97.95
+  Place { handle: "L#75", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#76", side: -1, qty: 2.0, order: Stop { trigger: 96.45 } }
+  Leg { joins: Some("X#76"), handle: "X#77", side: -1, qty: 2.0, order: Limit { price: 99.95 } }
+1477 98.29
+ end drop #74 Filled
+ fill Some("L#75") X 1 2.0 @ 98.29
+  Leg { joins: None, handle: "T#78", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(98.79) } }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(96.29) }
+  Cancel { handle: "X#77" }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(97.29) }
+  Leg { joins: Some("X#76"), handle: "X#79", side: -1, qty: 2.0, order: Limit { price: 100.79 } }
+1478 98.66
+ end L#75 Filled
+ end X#77 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#80", side: -1, qty: 2.0, order: TakeProfit { trigger: 98.69, limit: Some(98.69) } }
+1479 98.52
+  Place { handle: "ice#81", side: -1, qty: 1.0, order: Iceberg { price: 100.02, display: 0.5 }, reduce_only: false }
+seen 1400 0.0 NaN [] []
+seen 1401 0.0 NaN [] []
+seen 1402 0.0 NaN [] []
+seen 1403 0.0 NaN [] []
+seen 1404 0.0 NaN [] []
+seen 1405 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1406 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1407 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1408 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1409 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1410 0.0 NaN [] []
+seen 1411 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1412 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1413 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1414 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1415 0.0 NaN [] []
+seen 1416 0.0 NaN [] []
+seen 1417 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1418 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1419 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1420 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1421 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1422 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1423 3.0 101.46166666666666 [TacticsBookLot { name: "Long", side: Long, qty: 1.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 1.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1424 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1425 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1426 -1.5 100.8 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 100.8, entry_timestamp: 85560000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 85560000, price: 100.8, size: 1.5, left: 1.5 }]
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1430 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 0.0 NaN [] []
+seen 1434 0.0 NaN [] []
+seen 1435 0.0 NaN [] []
+seen 1436 -1.0 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 1.0 }]
+seen 1437 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1438 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1439 0.0 NaN [] []
+seen 1440 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1441 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1442 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1443 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1444 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1445 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1446 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1447 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1448 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1449 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1450 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1451 0.0 NaN [] []
+seen 1452 0.0 NaN [] []
+seen 1453 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1454 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1455 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1456 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1457 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1458 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1459 1.5 99.79 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.79, entry_timestamp: 87540000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 87540000, price: 99.79, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1460 -1.5 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 1.5 }]
+seen 1461 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1462 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1466 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1467 0.0 NaN [] []
+seen 1468 0.0 NaN [] []
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 -1.0 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1472 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1473 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1474 -1.5 99.21666666666665 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 1.0 }]
+seen 1475 -0.75 99.46 [TacticsBookLot { name: "Short", side: Short, qty: 0.75, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 0.75 }]
+seen 1476 0.0 NaN [] []
+seen 1477 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1478 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1479 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+after fills [1404, 1409, 1410, 1414, 1416, 1418, 1422, 1423, 1425, 1426, 1426, 1428, 1430, 1435, 1438, 1439, 1444, 1446, 1448, 1450, 1452, 1458, 1458, 1458, 1459, 1462, 1462, 1464, 1466, 1470, 1473, 1474, 1475, 1476]
+== exits, live
+1400 100.33
+1401 100.24
+  Place { handle: "free#1", side: 1, qty: 0.5, order: Limit { price: 99.24 }, reduce_only: false }
+1402 100.55
+1403 101.13
+1404 101.56
+  Group([("L#2", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#3", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(100.06), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#4", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(103.56), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+1405 100.63
+ fill Some("L#2") X 1 2.0 @ 100.63
+  Leg { joins: None, handle: "T#5", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.13) } }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(98.63) }
+  Cancel { handle: "X#4" }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.63) }
+  Leg { joins: None, handle: "X#6", side: -1, qty: 2.0, order: Limit { price: 103.13 } }
+1406 100.62
+ end L#2 Filled
+ end X#4 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#7", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.03, limit: Some(101.03) } }
+1407 100.32
+  Place { handle: "ice#8", side: -1, qty: 1.0, order: Iceberg { price: 101.82, display: 0.5 }, reduce_only: false }
+1408 100.72
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.72) }
+  Modify { handle: "X#6", qty: Some(2.0), price: Some(103.22), trigger: None }
+  Place { handle: "S#9", side: -1, qty: 3.0, order: Stop { trigger: 100.22 }, reduce_only: false }
+1409 100.65
+1410 101.5
+ fill Some("touch#7") X -1 2.0 @ 101.5
+  Cancel { handle: "X#3" }
+  Cancel { handle: "T#5" }
+  Cancel { handle: "X#6" }
+1411 101.94
+ end touch#7 Filled
+ end X#3 Canceled { cause: User, error: None }
+ end T#5 Canceled { cause: User, error: None }
+ end X#6 Canceled { cause: User, error: None }
+ fill Some("ice#8") X -1 1.0 @ 101.94
+  Modify { handle: "S#9", qty: Some(1.0), price: None, trigger: None }
+1412 102.12
+ end ice#8 Filled
+1413 102.16
+  Modify { handle: "free#1", qty: Some(0.5), price: Some(101.16), trigger: None }
+1414 102.57
+  Place { handle: "drop #10", side: 1, qty: 1.0, order: Market, reduce_only: true }
+  Deny { handle: "bad#11", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1415 102.7
+ end bad#11 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill Some("drop #10") X 1 1.0 @ 102.7
+  Modify { handle: "S#9", qty: Some(3.0), price: None, trigger: None }
+1416 101.68
+ end drop #10 Filled
+  Group([("L#12", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#13", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(100.18), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#14", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(103.68), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+  Place { handle: "Z#15", side: 1, qty: 1.0, order: Limit { price: 100.88 }, reduce_only: false }
+  Place { handle: "W#16", side: -1, qty: 3.0, order: Limit { price: 102.48 }, reduce_only: false }
+1417 102.01
+ fill Some("L#12") X 1 2.0 @ 102.01
+  Leg { joins: None, handle: "T#17", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(102.51) } }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.01) }
+  Cancel { handle: "X#14" }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(101.01) }
+  Leg { joins: None, handle: "X#18", side: -1, qty: 2.0, order: Limit { price: 104.51 } }
+1418 101.73
+ end L#12 Filled
+ end X#14 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#19", side: -1, qty: 2.0, order: TakeProfit { trigger: 102.41, limit: Some(102.41) } }
+1419 101.08
+ fill Some("free#1") X 1 0.5 @ 101.08
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(99.08) }
+  Cancel { handle: "X#18" }
+  Place { handle: "ice#20", side: -1, qty: 1.0, order: Iceberg { price: 102.58, display: 0.5 }, reduce_only: false }
+1420 101.3
+ end free#1 Filled
+ end X#18 Canceled { cause: User, error: None }
+  Modify { handle: "S#9", qty: Some(3.5), price: None, trigger: Some(100.8) }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.3) }
+  Leg { joins: None, handle: "X#21", side: -1, qty: 2.0, order: Limit { price: 103.8 } }
+1421 101.43
+1422 101.09
+  AtClose { handle: "drop L#22", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L#22") X -1 0.5 @ 101.09
+1423 100.83
+ end drop L#22 Filled
+ fill Some("Z#15") X 1 1.0 @ 100.83
+  Cancel { handle: "W#16" }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(98.83) }
+  Cancel { handle: "X#21" }
+  Place { handle: "drop L#23", side: -1, qty: 1.0, order: Market, reduce_only: true }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(99.83) }
+  Leg { joins: None, handle: "X#24", side: -1, qty: 1.5, order: Limit { price: 103.33 } }
+1424 101.68
+ end Z#15 Filled
+ end W#16 Canceled { cause: User, error: None }
+ end X#21 Canceled { cause: User, error: None }
+ fill Some("drop L#23") X -1 1.0 @ 101.68
+1425 101.78
+ end drop L#23 Filled
+  Place { handle: "free#25", side: 1, qty: 0.5, order: Limit { price: 100.78 }, reduce_only: false }
+1426 100.8
+ fill Some("S#9") X -1 3.5 @ 100.8
+  Cancel { handle: "X#13" }
+  Cancel { handle: "T#17" }
+  Cancel { handle: "touch#19" }
+  Cancel { handle: "X#24" }
+  Leg { joins: None, handle: "S#26", side: 1, qty: 1.5, order: Stop { trigger: 101.81 } }
+  Leg { joins: Some("S#26"), handle: "S#27", side: 1, qty: 1.5, order: Limit { price: 99.28 } }
+  Place { handle: "drop #28", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1427 100.33
+ end S#9 Filled
+ end X#13 Canceled { cause: User, error: None }
+ end T#17 Canceled { cause: User, error: None }
+ end touch#19 Canceled { cause: User, error: None }
+ end X#24 Canceled { cause: User, error: None }
+ fill Some("free#25") X 1 0.5 @ 100.33
+ fill Some("drop #28") X 1 1.0 @ 100.33
+  Cancel { handle: "S#26" }
+  Cancel { handle: "S#27" }
+1428 99.77
+ end free#25 Filled
+ end S#26 Canceled { cause: User, error: None }
+ end S#27 Canceled { cause: User, error: None }
+  Group([("L#29", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#30", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(98.27), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#31", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(101.77), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+1429 98.99
+ fill Some("L#29") X 1 2.0 @ 98.99
+  Leg { joins: None, handle: "T#32", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(99.49) } }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(96.99) }
+  Cancel { handle: "X#31" }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(97.99) }
+  Leg { joins: None, handle: "X#33", side: -1, qty: 2.0, order: Limit { price: 101.49 } }
+1430 100.04
+ end L#29 Filled
+ end X#31 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#34", side: -1, qty: 2.0, order: Market }
+1431 100.02
+ fill Some("touch#34") X -1 2.0 @ 100.02
+  Cancel { handle: "X#30" }
+  Cancel { handle: "T#32" }
+  Cancel { handle: "X#33" }
+  Cancel { handle: "ice#20" }
+  Place { handle: "ice#35", side: -1, qty: 1.0, order: Iceberg { price: 101.52, display: 0.5 }, reduce_only: false }
+1432 100.49
+ end touch#34 Filled
+ end X#30 Canceled { cause: User, error: None }
+ end T#32 Canceled { cause: User, error: None }
+ end X#33 Canceled { cause: User, error: None }
+ end ice#20 Canceled { cause: User, error: None }
+  Place { handle: "S#36", side: -1, qty: 1.0, order: Stop { trigger: 99.99 }, reduce_only: false }
+1433 100.16
+  Place { handle: "Z#37", side: 1, qty: 1.0, order: Limit { price: 99.36 }, reduce_only: false }
+  Place { handle: "W#38", side: -1, qty: 1.0, order: Limit { price: 100.96 }, reduce_only: false }
+1434 100.2
+1435 100.58
+1436 99.66
+ fill Some("S#36") X -1 1.0 @ 99.66
+  Leg { joins: None, handle: "S#39", side: 1, qty: 1.0, order: Stop { trigger: 100.66 } }
+  Leg { joins: Some("S#39"), handle: "S#40", side: 1, qty: 1.0, order: Limit { price: 98.16 } }
+1437 100.48
+ end S#36 Filled
+ fill Some("drop #28") X 1 0.5 @ 100.48
+ fill None X 1 0.25 @ 100.48
+  Place { handle: "free#41", side: 1, qty: 0.5, order: Limit { price: 99.48 }, reduce_only: false }
+  Deny { handle: "bad#42", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1438 99.58
+ end drop #28 Filled
+ end bad#42 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+  Place { handle: "drop #43", side: 1, qty: 0.25, order: Market, reduce_only: true }
+1439 100.24
+ fill Some("drop #43") X 1 0.25 @ 100.24
+  Cancel { handle: "S#39" }
+  Cancel { handle: "S#40" }
+1440 99.45
+ end drop #43 Filled
+ end S#39 Canceled { cause: User, error: None }
+ end S#40 Canceled { cause: User, error: None }
+ fill Some("free#41") X 1 0.5 @ 99.45
+1441 99.87
+ end free#41 Filled
+1442 100.26
+1443 100.36
+  Cancel { handle: "ice#35" }
+  Place { handle: "ice#44", side: -1, qty: 1.0, order: Iceberg { price: 101.86, display: 0.5 }, reduce_only: false }
+1444 100.57
+ end ice#35 Canceled { cause: User, error: None }
+  Place { handle: "S#45", side: -1, qty: 1.5, order: Stop { trigger: 100.07 }, reduce_only: false }
+1445 101.16
+ fill Some("W#38") X -1 1.0 @ 101.16
+  Cancel { handle: "Z#37" }
+  Modify { handle: "S#45", qty: Some(1.0), price: None, trigger: None }
+1446 100.57
+ end W#38 Filled
+ end Z#37 Canceled { cause: User, error: None }
+1447 99.79
+ fill Some("S#45") X -1 1.0 @ 99.79
+  Leg { joins: None, handle: "S#46", side: 1, qty: 1.0, order: Stop { trigger: 100.79 } }
+  Leg { joins: Some("S#46"), handle: "S#47", side: 1, qty: 1.0, order: Limit { price: 98.29 } }
+1448 100.44
+ end S#45 Filled
+1449 101.15
+ fill Some("S#46") X 1 1.0 @ 101.15
+  Cancel { handle: "S#47" }
+  Place { handle: "free#48", side: 1, qty: 0.5, order: Limit { price: 100.15 }, reduce_only: false }
+1450 101.08
+ end S#46 Filled
+ end S#47 Canceled { cause: User, error: None }
+  Place { handle: "drop #49", side: 1, qty: 0.5, order: Market, reduce_only: true }
+  Place { handle: "Z#50", side: 1, qty: 1.0, order: Limit { price: 100.28 }, reduce_only: false }
+1451 101.76
+ fill Some("drop #49") X 1 0.5 @ 101.76
+1452 101.4
+ end drop #49 Filled
+  Group([("L#51", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#52", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(99.9), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#53", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(103.4), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+1453 101.27
+ fill Some("L#51") X 1 2.0 @ 101.27
+  Leg { joins: None, handle: "T#54", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.77) } }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.27) }
+  Cancel { handle: "X#53" }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(100.27) }
+  Leg { joins: None, handle: "X#55", side: -1, qty: 2.0, order: Limit { price: 103.77 } }
+1454 100.44
+ end L#51 Filled
+ end X#53 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#56", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.67, limit: Some(101.67) } }
+1455 100.3
+  Cancel { handle: "ice#44" }
+  Place { handle: "ice#57", side: -1, qty: 1.0, order: Iceberg { price: 101.8, display: 0.5 }, reduce_only: false }
+1456 100.71
+ end ice#44 Canceled { cause: User, error: None }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.71) }
+  Modify { handle: "X#55", qty: Some(2.0), price: Some(103.21), trigger: None }
+  Place { handle: "S#58", side: -1, qty: 3.0, order: Stop { trigger: 100.21 }, reduce_only: false }
+1457 101.44
+1458 100.4
+  AtClose { handle: "drop L#59", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L#59") X -1 0.5 @ 100.4
+1459 99.79
+ end drop L#59 Filled
+ fill Some("free#48") X 1 0.5 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+  Cancel { handle: "X#55" }
+ fill Some("Z#50") X 1 1.0 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+ fill Some("S#58") X -1 1.5 @ 99.79
+  Cancel { handle: "X#52" }
+  Cancel { handle: "T#54" }
+  Cancel { handle: "touch#56" }
+  Modify { handle: "S#58", qty: Some(3.0), price: None, trigger: None }
+1460 99.3
+ end free#48 Filled
+ end X#55 Canceled { cause: User, error: None }
+ end Z#50 Filled
+ end X#52 Canceled { cause: User, error: None }
+ end T#54 Canceled { cause: User, error: None }
+ end touch#56 Canceled { cause: User, error: None }
+ fill Some("S#58") X -1 3.0 @ 99.3
+  Deny { handle: "bad#60", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1461 98.8
+ end S#58 Filled
+ end bad#60 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill None X 1 0.75 @ 98.8
+  Place { handle: "free#61", side: 1, qty: 0.5, order: Limit { price: 97.8 }, reduce_only: false }
+1462 98.13
+  Place { handle: "drop #62", side: 1, qty: 0.75, order: Market, reduce_only: true }
+1463 97.52
+ fill Some("free#61") X 1 0.5 @ 97.52
+ fill Some("drop #62") X 1 0.25 @ 97.52
+1464 98.08
+ end free#61 Filled
+  Group([("L#63", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#64", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(96.58), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#65", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(100.08), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+1465 97.42
+ fill Some("L#63") X 1 2.0 @ 97.42
+  Leg { joins: None, handle: "T#66", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(97.92) } }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(95.42) }
+  Cancel { handle: "X#65" }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(96.42) }
+  Leg { joins: None, handle: "X#67", side: -1, qty: 2.0, order: Limit { price: 99.92 } }
+1466 98.53
+ end L#63 Filled
+ end X#65 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#68", side: -1, qty: 2.0, order: Market }
+1467 97.82
+ fill Some("T#66") X -1 2.0 @ 97.82
+  Cancel { handle: "X#64" }
+  Cancel { handle: "X#67" }
+  Cancel { handle: "touch#68" }
+  Cancel { handle: "ice#57" }
+  Place { handle: "ice#69", side: -1, qty: 1.0, order: Iceberg { price: 99.32, display: 0.5 }, reduce_only: false }
+  Place { handle: "Z#70", side: 1, qty: 1.0, order: Limit { price: 97.02 }, reduce_only: false }
+  Place { handle: "W#71", side: -1, qty: 1.0, order: Limit { price: 98.62 }, reduce_only: false }
+1468 97.22
+ end T#66 Filled
+ end X#64 Canceled { cause: User, error: None }
+ end X#67 Canceled { cause: User, error: None }
+ end touch#68 Canceled { cause: User, error: None }
+ end ice#57 Canceled { cause: User, error: None }
+  Place { handle: "S#72", side: -1, qty: 1.0, order: Stop { trigger: 96.72 }, reduce_only: false }
+1469 97.05
+1470 97.61
+1471 98.73
+ fill Some("W#71") X -1 1.0 @ 98.73
+  Cancel { handle: "Z#70" }
+1472 99.02
+ end W#71 Filled
+ end Z#70 Canceled { cause: User, error: None }
+ fill Some("drop #62") X 1 0.5 @ 99.02
+1473 98.84
+ end drop #62 Filled
+  Place { handle: "free#73", side: 1, qty: 0.5, order: Limit { price: 97.84 }, reduce_only: false }
+1474 99.46
+ fill Some("ice#69") X -1 1.0 @ 99.46
+  Place { handle: "drop #74", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1475 98.67
+ end ice#69 Filled
+ fill Some("drop #74") X 1 0.75 @ 98.67
+1476 97.95
+ fill Some("drop #74") X 1 0.75 @ 97.95
+  Group([("L#75", OrderListLeg { side: 1, qty: 2.0, order_type: Market, price: None, trigger_price: None, trail: None, reduce_only: false, time_in_force: Gtc, parent: None, contingency: None, linked: [], order_client_id: None }), ("X#76", OrderListLeg { side: -1, qty: 2.0, order_type: Stop, price: None, trigger_price: Some(96.45), trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [2], order_client_id: None }), ("X#77", OrderListLeg { side: -1, qty: 2.0, order_type: Limit, price: Some(99.95), trigger_price: None, trail: None, reduce_only: true, time_in_force: Gtc, parent: Some(0), contingency: Some(Oco), linked: [1], order_client_id: None })])
+1477 98.29
+ end drop #74 Filled
+ fill Some("L#75") X 1 2.0 @ 98.29
+  Leg { joins: None, handle: "T#78", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(98.79) } }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(96.29) }
+  Cancel { handle: "X#77" }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(97.29) }
+  Leg { joins: None, handle: "X#79", side: -1, qty: 2.0, order: Limit { price: 100.79 } }
+1478 98.66
+ end L#75 Filled
+ end X#77 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#80", side: -1, qty: 2.0, order: TakeProfit { trigger: 98.69, limit: Some(98.69) } }
+1479 98.52
+  Place { handle: "ice#81", side: -1, qty: 1.0, order: Iceberg { price: 100.02, display: 0.5 }, reduce_only: false }
+seen 1400 0.0 NaN [] []
+seen 1401 0.0 NaN [] []
+seen 1402 0.0 NaN [] []
+seen 1403 0.0 NaN [] []
+seen 1404 0.0 NaN [] []
+seen 1405 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1406 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1407 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1408 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1409 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1410 0.0 NaN [] []
+seen 1411 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1412 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1413 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1414 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1415 0.0 NaN [] []
+seen 1416 0.0 NaN [] []
+seen 1417 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1418 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1419 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1420 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1421 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1422 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1423 3.0 101.46166666666666 [TacticsBookLot { name: "Long", side: Long, qty: 1.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 1.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1424 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1425 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1426 -1.5 100.8 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 100.8, entry_timestamp: 85560000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 85560000, price: 100.8, size: 1.5, left: 1.5 }]
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1430 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 0.0 NaN [] []
+seen 1434 0.0 NaN [] []
+seen 1435 0.0 NaN [] []
+seen 1436 -1.0 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 1.0 }]
+seen 1437 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1438 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1439 0.0 NaN [] []
+seen 1440 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1441 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1442 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1443 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1444 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1445 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1446 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1447 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1448 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1449 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1450 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1451 0.0 NaN [] []
+seen 1452 0.0 NaN [] []
+seen 1453 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1454 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1455 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1456 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1457 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1458 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1459 1.5 99.79 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.79, entry_timestamp: 87540000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 87540000, price: 99.79, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1460 -1.5 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 1.5 }]
+seen 1461 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1462 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1466 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1467 0.0 NaN [] []
+seen 1468 0.0 NaN [] []
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 -1.0 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1472 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1473 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1474 -1.5 99.21666666666665 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 1.0 }]
+seen 1475 -0.75 99.46 [TacticsBookLot { name: "Short", side: Short, qty: 0.75, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 0.75 }]
+seen 1476 0.0 NaN [] []
+seen 1477 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1478 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1479 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+after fills [1404, 1409, 1410, 1414, 1416, 1418, 1422, 1423, 1425, 1426, 1426, 1428, 1430, 1435, 1438, 1439, 1444, 1446, 1448, 1450, 1452, 1458, 1458, 1458, 1459, 1462, 1462, 1464, 1466, 1470, 1473, 1474, 1475, 1476]
+== exits, stacked closes at market
+1400 100.33
+1401 100.24
+  Place { handle: "free#1", side: 1, qty: 0.5, order: Limit { price: 99.24 }, reduce_only: false }
+1402 100.55
+1403 101.13
+1404 101.56
+  Place { handle: "L#2", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#3", side: -1, qty: 2.0, order: Stop { trigger: 100.06 } }
+  Leg { joins: Some("X#3"), handle: "X#4", side: -1, qty: 2.0, order: Limit { price: 103.56 } }
+1405 100.63
+ fill Some("L#2") X 1 2.0 @ 100.63
+  Leg { joins: None, handle: "T#5", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.13) } }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(98.63) }
+  Cancel { handle: "X#4" }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.63) }
+  Leg { joins: Some("X#3"), handle: "X#6", side: -1, qty: 2.0, order: Limit { price: 103.13 } }
+1406 100.62
+ end L#2 Filled
+ end X#4 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#7", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.03, limit: None } }
+1407 100.32
+  Place { handle: "ice#8", side: -1, qty: 1.0, order: Iceberg { price: 101.82, display: 0.5 }, reduce_only: false }
+1408 100.72
+  Place { handle: "S#9", side: -1, qty: 3.0, order: Stop { trigger: 100.22 }, reduce_only: false }
+  Modify { handle: "X#3", qty: Some(2.0), price: None, trigger: Some(99.72) }
+  Modify { handle: "X#6", qty: Some(2.0), price: Some(103.22), trigger: None }
+1409 100.65
+1410 101.5
+ fill Some("touch#7") X -1 2.0 @ 101.5
+  Cancel { handle: "X#3" }
+  Cancel { handle: "T#5" }
+  Cancel { handle: "X#6" }
+1411 101.94
+ end touch#7 Filled
+ end X#3 Canceled { cause: User, error: None }
+ end T#5 Canceled { cause: User, error: None }
+ end X#6 Canceled { cause: User, error: None }
+ fill Some("ice#8") X -1 1.0 @ 101.94
+  Modify { handle: "S#9", qty: Some(1.0), price: None, trigger: None }
+1412 102.12
+ end ice#8 Filled
+1413 102.16
+  Modify { handle: "free#1", qty: Some(0.5), price: Some(101.16), trigger: None }
+1414 102.57
+  Place { handle: "drop  1#10", side: 1, qty: 1.0, order: Market, reduce_only: true }
+  Deny { handle: "bad#11", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1415 102.7
+ end bad#11 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill Some("drop  1#10") X 1 1.0 @ 102.7
+  Modify { handle: "S#9", qty: Some(3.0), price: None, trigger: None }
+1416 101.68
+ end drop  1#10 Filled
+  Place { handle: "L#12", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#13", side: -1, qty: 2.0, order: Stop { trigger: 100.18 } }
+  Leg { joins: Some("X#13"), handle: "X#14", side: -1, qty: 2.0, order: Limit { price: 103.68 } }
+  Place { handle: "Z#15", side: 1, qty: 1.0, order: Limit { price: 100.88 }, reduce_only: false }
+  Place { handle: "W#16", side: -1, qty: 3.0, order: Limit { price: 102.48 }, reduce_only: false }
+1417 102.01
+ fill Some("L#12") X 1 2.0 @ 102.01
+  Leg { joins: None, handle: "T#17", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(102.51) } }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.01) }
+  Cancel { handle: "X#14" }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(101.01) }
+  Leg { joins: Some("X#13"), handle: "X#18", side: -1, qty: 2.0, order: Limit { price: 104.51 } }
+1418 101.73
+ end L#12 Filled
+ end X#14 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#19", side: -1, qty: 2.0, order: TakeProfit { trigger: 102.41, limit: None } }
+1419 101.08
+ fill Some("free#1") X 1 0.5 @ 101.08
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(99.08) }
+  Cancel { handle: "X#18" }
+  Place { handle: "ice#20", side: -1, qty: 1.0, order: Iceberg { price: 102.58, display: 0.5 }, reduce_only: false }
+1420 101.3
+ end free#1 Filled
+ end X#18 Canceled { cause: User, error: None }
+  Modify { handle: "S#9", qty: Some(3.5), price: None, trigger: Some(100.8) }
+  Modify { handle: "X#13", qty: Some(2.0), price: None, trigger: Some(100.3) }
+  Leg { joins: Some("X#13"), handle: "X#21", side: -1, qty: 2.0, order: Limit { price: 103.8 } }
+1421 101.43
+1422 101.09
+  AtClose { handle: "drop L 2#22", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L 2#22") X -1 0.5 @ 101.09
+1423 100.83
+ end drop L 2#22 Filled
+ fill Some("Z#15") X 1 1.0 @ 100.83
+  Cancel { handle: "W#16" }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(98.83) }
+  Cancel { handle: "X#21" }
+  Place { handle: "drop L 3#23", side: -1, qty: 1.0, order: Market, reduce_only: true }
+  Modify { handle: "X#13", qty: Some(1.5), price: None, trigger: Some(99.83) }
+  Leg { joins: Some("X#13"), handle: "X#24", side: -1, qty: 1.5, order: Limit { price: 103.33 } }
+1424 101.68
+ end Z#15 Filled
+ end W#16 Canceled { cause: User, error: None }
+ end X#21 Canceled { cause: User, error: None }
+ fill Some("drop L 3#23") X -1 1.0 @ 101.68
+1425 101.78
+ end drop L 3#23 Filled
+  Place { handle: "free#25", side: 1, qty: 0.5, order: Limit { price: 100.78 }, reduce_only: false }
+1426 100.8
+ fill Some("S#9") X -1 3.5 @ 100.8
+  Cancel { handle: "X#13" }
+  Cancel { handle: "T#17" }
+  Cancel { handle: "touch#19" }
+  Cancel { handle: "X#24" }
+  Leg { joins: None, handle: "S#26", side: 1, qty: 1.5, order: Stop { trigger: 101.81 } }
+  Leg { joins: Some("S#26"), handle: "S#27", side: 1, qty: 1.5, order: Limit { price: 99.28 } }
+  Place { handle: "drop  4#28", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1427 100.33
+ end S#9 Filled
+ end X#13 Canceled { cause: User, error: None }
+ end T#17 Canceled { cause: User, error: None }
+ end touch#19 Canceled { cause: User, error: None }
+ end X#24 Canceled { cause: User, error: None }
+ fill Some("free#25") X 1 0.5 @ 100.33
+ fill Some("drop  4#28") X 1 1.0 @ 100.33
+  Cancel { handle: "S#26" }
+  Cancel { handle: "S#27" }
+1428 99.77
+ end free#25 Filled
+ end S#26 Canceled { cause: User, error: None }
+ end S#27 Canceled { cause: User, error: None }
+  Place { handle: "L#29", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#30", side: -1, qty: 2.0, order: Stop { trigger: 98.27 } }
+  Leg { joins: Some("X#30"), handle: "X#31", side: -1, qty: 2.0, order: Limit { price: 101.77 } }
+1429 98.99
+ fill Some("L#29") X 1 2.0 @ 98.99
+  Leg { joins: None, handle: "T#32", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(99.49) } }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(96.99) }
+  Cancel { handle: "X#31" }
+  Modify { handle: "X#30", qty: Some(2.0), price: None, trigger: Some(97.99) }
+  Leg { joins: Some("X#30"), handle: "X#33", side: -1, qty: 2.0, order: Limit { price: 101.49 } }
+1430 100.04
+ end L#29 Filled
+ end X#31 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#34", side: -1, qty: 2.0, order: Market }
+1431 100.02
+ fill Some("touch#34") X -1 2.0 @ 100.02
+  Cancel { handle: "X#30" }
+  Cancel { handle: "T#32" }
+  Cancel { handle: "X#33" }
+  Cancel { handle: "ice#20" }
+  Place { handle: "ice#35", side: -1, qty: 1.0, order: Iceberg { price: 101.52, display: 0.5 }, reduce_only: false }
+1432 100.49
+ end touch#34 Filled
+ end X#30 Canceled { cause: User, error: None }
+ end T#32 Canceled { cause: User, error: None }
+ end X#33 Canceled { cause: User, error: None }
+ end ice#20 Canceled { cause: User, error: None }
+  Place { handle: "S#36", side: -1, qty: 1.0, order: Stop { trigger: 99.99 }, reduce_only: false }
+1433 100.16
+  Place { handle: "Z#37", side: 1, qty: 1.0, order: Limit { price: 99.36 }, reduce_only: false }
+  Place { handle: "W#38", side: -1, qty: 1.0, order: Limit { price: 100.96 }, reduce_only: false }
+1434 100.2
+1435 100.58
+1436 99.66
+ fill Some("S#36") X -1 1.0 @ 99.66
+  Leg { joins: None, handle: "S#39", side: 1, qty: 1.0, order: Stop { trigger: 100.66 } }
+  Leg { joins: Some("S#39"), handle: "S#40", side: 1, qty: 1.0, order: Limit { price: 98.16 } }
+1437 100.48
+ end S#36 Filled
+ fill Some("drop  4#28") X 1 0.5 @ 100.48
+ fill None X 1 0.25 @ 100.48
+  Place { handle: "free#41", side: 1, qty: 0.5, order: Limit { price: 99.48 }, reduce_only: false }
+  Deny { handle: "bad#42", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1438 99.58
+ end drop  4#28 Filled
+ end bad#42 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+  Place { handle: "drop  5#43", side: 1, qty: 0.25, order: Market, reduce_only: true }
+1439 100.24
+ fill Some("drop  5#43") X 1 0.25 @ 100.24
+  Cancel { handle: "S#39" }
+  Cancel { handle: "S#40" }
+1440 99.45
+ end drop  5#43 Filled
+ end S#39 Canceled { cause: User, error: None }
+ end S#40 Canceled { cause: User, error: None }
+ fill Some("free#41") X 1 0.5 @ 99.45
+1441 99.87
+ end free#41 Filled
+1442 100.26
+1443 100.36
+  Cancel { handle: "ice#35" }
+  Place { handle: "ice#44", side: -1, qty: 1.0, order: Iceberg { price: 101.86, display: 0.5 }, reduce_only: false }
+1444 100.57
+ end ice#35 Canceled { cause: User, error: None }
+  Place { handle: "S#45", side: -1, qty: 1.5, order: Stop { trigger: 100.07 }, reduce_only: false }
+1445 101.16
+ fill Some("W#38") X -1 1.0 @ 101.16
+  Cancel { handle: "Z#37" }
+  Modify { handle: "S#45", qty: Some(1.0), price: None, trigger: None }
+1446 100.57
+ end W#38 Filled
+ end Z#37 Canceled { cause: User, error: None }
+1447 99.79
+ fill Some("S#45") X -1 1.0 @ 99.79
+  Leg { joins: None, handle: "S#46", side: 1, qty: 1.0, order: Stop { trigger: 100.79 } }
+  Leg { joins: Some("S#46"), handle: "S#47", side: 1, qty: 1.0, order: Limit { price: 98.29 } }
+1448 100.44
+ end S#45 Filled
+1449 101.15
+ fill Some("S#46") X 1 1.0 @ 101.15
+  Cancel { handle: "S#47" }
+  Place { handle: "free#48", side: 1, qty: 0.5, order: Limit { price: 100.15 }, reduce_only: false }
+1450 101.08
+ end S#46 Filled
+ end S#47 Canceled { cause: User, error: None }
+  Place { handle: "drop  6#49", side: 1, qty: 0.5, order: Market, reduce_only: true }
+  Place { handle: "Z#50", side: 1, qty: 1.0, order: Limit { price: 100.28 }, reduce_only: false }
+1451 101.76
+ fill Some("drop  6#49") X 1 0.5 @ 101.76
+1452 101.4
+ end drop  6#49 Filled
+  Place { handle: "L#51", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#52", side: -1, qty: 2.0, order: Stop { trigger: 99.9 } }
+  Leg { joins: Some("X#52"), handle: "X#53", side: -1, qty: 2.0, order: Limit { price: 103.4 } }
+1453 101.27
+ fill Some("L#51") X 1 2.0 @ 101.27
+  Leg { joins: None, handle: "T#54", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(101.77) } }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.27) }
+  Cancel { handle: "X#53" }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(100.27) }
+  Leg { joins: Some("X#52"), handle: "X#55", side: -1, qty: 2.0, order: Limit { price: 103.77 } }
+1454 100.44
+ end L#51 Filled
+ end X#53 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#56", side: -1, qty: 2.0, order: TakeProfit { trigger: 101.67, limit: None } }
+1455 100.3
+  Cancel { handle: "ice#44" }
+  Place { handle: "ice#57", side: -1, qty: 1.0, order: Iceberg { price: 101.8, display: 0.5 }, reduce_only: false }
+1456 100.71
+ end ice#44 Canceled { cause: User, error: None }
+  Place { handle: "S#58", side: -1, qty: 3.0, order: Stop { trigger: 100.21 }, reduce_only: false }
+  Modify { handle: "X#52", qty: Some(2.0), price: None, trigger: Some(99.71) }
+  Modify { handle: "X#55", qty: Some(2.0), price: Some(103.21), trigger: None }
+1457 101.44
+1458 100.4
+  AtClose { handle: "drop L 7#59", side: -1, qty: 0.5, reduce_only: true }
+ fill Some("drop L 7#59") X -1 0.5 @ 100.4
+1459 99.79
+ end drop L 7#59 Filled
+ fill Some("free#48") X 1 0.5 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+  Cancel { handle: "X#55" }
+ fill Some("Z#50") X 1 1.0 @ 99.79
+  Modify { handle: "X#52", qty: Some(1.5), price: None, trigger: Some(97.79) }
+ fill Some("S#58") X -1 1.5 @ 99.79
+  Cancel { handle: "X#52" }
+  Cancel { handle: "T#54" }
+  Cancel { handle: "touch#56" }
+  Modify { handle: "S#58", qty: Some(3.0), price: None, trigger: None }
+1460 99.3
+ end free#48 Filled
+ end X#55 Canceled { cause: User, error: None }
+ end Z#50 Filled
+ end X#52 Canceled { cause: User, error: None }
+ end T#54 Canceled { cause: User, error: None }
+ end touch#56 Canceled { cause: User, error: None }
+ fill Some("S#58") X -1 3.0 @ 99.3
+  Deny { handle: "bad#60", qty: 1.0, error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] } }
+1461 98.8
+ end S#58 Filled
+ end bad#60 Rejected { error: ErrorCode { id: ErrorId(15856352201356350245), params: [Text("bad")] }, cause: None }
+ fill None X 1 0.75 @ 98.8
+  Place { handle: "free#61", side: 1, qty: 0.5, order: Limit { price: 97.8 }, reduce_only: false }
+1462 98.13
+  Place { handle: "drop  8#62", side: 1, qty: 0.75, order: Market, reduce_only: true }
+1463 97.52
+ fill Some("free#61") X 1 0.5 @ 97.52
+ fill Some("drop  8#62") X 1 0.25 @ 97.52
+1464 98.08
+ end free#61 Filled
+  Place { handle: "L#63", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#64", side: -1, qty: 2.0, order: Stop { trigger: 96.58 } }
+  Leg { joins: Some("X#64"), handle: "X#65", side: -1, qty: 2.0, order: Limit { price: 100.08 } }
+1465 97.42
+ fill Some("L#63") X 1 2.0 @ 97.42
+  Leg { joins: None, handle: "T#66", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(97.92) } }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(95.42) }
+  Cancel { handle: "X#65" }
+  Modify { handle: "X#64", qty: Some(2.0), price: None, trigger: Some(96.42) }
+  Leg { joins: Some("X#64"), handle: "X#67", side: -1, qty: 2.0, order: Limit { price: 99.92 } }
+1466 98.53
+ end L#63 Filled
+ end X#65 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#68", side: -1, qty: 2.0, order: Market }
+1467 97.82
+ fill Some("T#66") X -1 2.0 @ 97.82
+  Cancel { handle: "X#64" }
+  Cancel { handle: "X#67" }
+  Cancel { handle: "touch#68" }
+  Cancel { handle: "ice#57" }
+  Place { handle: "ice#69", side: -1, qty: 1.0, order: Iceberg { price: 99.32, display: 0.5 }, reduce_only: false }
+  Place { handle: "Z#70", side: 1, qty: 1.0, order: Limit { price: 97.02 }, reduce_only: false }
+  Place { handle: "W#71", side: -1, qty: 1.0, order: Limit { price: 98.62 }, reduce_only: false }
+1468 97.22
+ end T#66 Filled
+ end X#64 Canceled { cause: User, error: None }
+ end X#67 Canceled { cause: User, error: None }
+ end touch#68 Canceled { cause: User, error: None }
+ end ice#57 Canceled { cause: User, error: None }
+  Place { handle: "S#72", side: -1, qty: 1.0, order: Stop { trigger: 96.72 }, reduce_only: false }
+1469 97.05
+1470 97.61
+1471 98.73
+ fill Some("W#71") X -1 1.0 @ 98.73
+  Cancel { handle: "Z#70" }
+1472 99.02
+ end W#71 Filled
+ end Z#70 Canceled { cause: User, error: None }
+ fill Some("drop  8#62") X 1 0.5 @ 99.02
+1473 98.84
+ end drop  8#62 Filled
+  Place { handle: "free#73", side: 1, qty: 0.5, order: Limit { price: 97.84 }, reduce_only: false }
+1474 99.46
+ fill Some("ice#69") X -1 1.0 @ 99.46
+  Place { handle: "drop  9#74", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1475 98.67
+ end ice#69 Filled
+ fill Some("drop  9#74") X 1 0.75 @ 98.67
+1476 97.95
+ fill Some("drop  9#74") X 1 0.75 @ 97.95
+  Place { handle: "L#75", side: 1, qty: 2.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "X#76", side: -1, qty: 2.0, order: Stop { trigger: 96.45 } }
+  Leg { joins: Some("X#76"), handle: "X#77", side: -1, qty: 2.0, order: Limit { price: 99.95 } }
+1477 98.29
+ end drop  9#74 Filled
+ fill Some("L#75") X 1 2.0 @ 98.29
+  Leg { joins: None, handle: "T#78", side: -1, qty: 2.0, order: Trailing { trail: 0.3, activation: Some(98.79) } }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(96.29) }
+  Cancel { handle: "X#77" }
+  Modify { handle: "X#76", qty: Some(2.0), price: None, trigger: Some(97.29) }
+  Leg { joins: Some("X#76"), handle: "X#79", side: -1, qty: 2.0, order: Limit { price: 100.79 } }
+1478 98.66
+ end L#75 Filled
+ end X#77 Canceled { cause: User, error: None }
+  Leg { joins: None, handle: "touch#80", side: -1, qty: 2.0, order: TakeProfit { trigger: 98.69, limit: None } }
+1479 98.52
+  Place { handle: "ice#81", side: -1, qty: 1.0, order: Iceberg { price: 100.02, display: 0.5 }, reduce_only: false }
+seen 1400 0.0 NaN [] []
+seen 1401 0.0 NaN [] []
+seen 1402 0.0 NaN [] []
+seen 1403 0.0 NaN [] []
+seen 1404 0.0 NaN [] []
+seen 1405 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1406 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1407 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1408 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1409 2.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 2.0, left: 2.0 }]
+seen 1410 0.0 NaN [] []
+seen 1411 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1412 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1413 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1414 -1.0 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1415 0.0 NaN [] []
+seen 1416 0.0 NaN [] []
+seen 1417 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1418 2.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }]
+seen 1419 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1420 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1421 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1422 2.5 101.824 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 2.0 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1423 3.0 101.46166666666666 [TacticsBookLot { name: "Long", side: Long, qty: 1.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 1.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1424 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1425 2.0 101.1875 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 102.01, entry_timestamp: 85020000 }, TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 101.08, entry_timestamp: 85140000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 2.0, left: 0.5 }, TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 85140000, price: 101.08, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1426 -1.5 100.8 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 100.8, entry_timestamp: 85560000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 85560000, price: 100.8, size: 1.5, left: 1.5 }]
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1430 2.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 2.0, left: 2.0 }]
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 0.0 NaN [] []
+seen 1434 0.0 NaN [] []
+seen 1435 0.0 NaN [] []
+seen 1436 -1.0 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 1.0 }]
+seen 1437 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1438 -0.25 99.66 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.25, price: 99.66, entry_timestamp: 86160000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86160000, price: 99.66, size: 1.0, left: 0.25 }]
+seen 1439 0.0 NaN [] []
+seen 1440 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1441 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1442 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1443 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1444 0.5 99.45 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.45, entry_timestamp: 86400000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 86400000, price: 99.45, size: 0.5, left: 0.5 }]
+seen 1445 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1446 -0.5 101.16 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1447 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1448 -1.5 100.24666666666667 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 101.16, entry_timestamp: 86700000 }, TacticsBookLot { name: "Short 2", side: Short, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1449 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1450 -0.5 99.79 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.5, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 86700000, price: 101.16, size: 0.5, left: 0.5 }]
+seen 1451 0.0 NaN [] []
+seen 1452 0.0 NaN [] []
+seen 1453 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1454 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1455 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1456 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1457 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1458 2.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 2.0, left: 2.0 }]
+seen 1459 1.5 99.79 [TacticsBookLot { name: "Long 2", side: Long, qty: 0.5, price: 99.79, entry_timestamp: 87540000 }, TacticsBookLot { name: "Long 3", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long 2", side: Long, entry_ms: 87540000, price: 99.79, size: 0.5, left: 0.5 }, TacticsBookBinding { name: "Long 3", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1460 -1.5 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 1.5, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 1.5 }]
+seen 1461 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1462 -0.75 99.3 [TacticsBookLot { name: "Short 2", side: Short, qty: 0.75, price: 99.3, entry_timestamp: 87600000 }] [TacticsBookBinding { name: "Short 2", side: Short, entry_ms: 87600000, price: 99.3, size: 1.5, left: 0.75 }]
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1466 2.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 2.0, left: 2.0 }]
+seen 1467 0.0 NaN [] []
+seen 1468 0.0 NaN [] []
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 -1.0 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1472 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1473 -0.5 98.73 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }]
+seen 1474 -1.5 99.21666666666665 [TacticsBookLot { name: "Short 3", side: Short, qty: 0.5, price: 98.73, entry_timestamp: 88260000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short 3", side: Short, entry_ms: 88260000, price: 98.73, size: 1.0, left: 0.5 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 1.0 }]
+seen 1475 -0.75 99.46 [TacticsBookLot { name: "Short", side: Short, qty: 0.75, price: 99.46, entry_timestamp: 88440000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88440000, price: 99.46, size: 1.0, left: 0.75 }]
+seen 1476 0.0 NaN [] []
+seen 1477 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1478 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+seen 1479 2.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 2.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 2.0, left: 2.0 }]
+after fills [1404, 1409, 1410, 1414, 1416, 1418, 1422, 1423, 1425, 1426, 1426, 1428, 1430, 1435, 1438, 1439, 1444, 1446, 1448, 1450, 1452, 1458, 1458, 1458, 1459, 1462, 1462, 1464, 1466, 1470, 1473, 1474, 1475, 1476]
+== bound, capped, reference
+1400 100.33
+  Place { handle: "E#1", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1401 100.24
+ fill Some("E#1") X 1 1.0 @ 100.24
+  Leg { joins: None, handle: "half#2", side: -1, qty: 0.5, order: Stop { trigger: 99.33 } }
+1402 100.55
+ end E#1 Filled
+1403 101.13
+1404 101.56
+1405 100.63
+  Place { handle: "E#3", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Modify { handle: "half#2", qty: Some(0.5), price: None, trigger: Some(99.63) }
+1406 100.62
+ fill Some("E#3") X 1 1.0 @ 100.62
+1407 100.32
+ end E#3 Filled
+1408 100.72
+  Place { handle: "drop #4", side: -1, qty: 2.0, order: Market, reduce_only: true }
+1409 100.65
+ fill Some("drop #4") X -1 1.0 @ 100.65
+1410 101.5
+ fill Some("drop #4") X -1 1.0 @ 101.5
+  Cancel { handle: "half#2" }
+  Place { handle: "E#5", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Place { handle: "F#6", side: -1, qty: 2.5, order: Market, reduce_only: false }
+1411 101.94
+ end drop #4 Filled
+ end half#2 Canceled { cause: User, error: None }
+ fill Some("E#5") X 1 1.0 @ 101.94
+  Leg { joins: None, handle: "half#7", side: -1, qty: 0.5, order: Stop { trigger: 100.5 } }
+ fill Some("F#6") X -1 1.25 @ 101.94
+  Cancel { handle: "half#7" }
+  Modify { handle: "F#6", qty: Some(1.5), price: None, trigger: None }
+  Leg { joins: None, handle: "F#8", side: 1, qty: 0.25, order: Stop { trigger: 102.45 } }
+  Leg { joins: Some("F#8"), handle: "F#9", side: 1, qty: 0.25, order: Limit { price: 100.92 } }
+1412 102.12
+ end E#5 Filled
+ end half#7 Canceled { cause: User, error: None }
+ fill Some("F#6") X -1 1.5 @ 102.12
+1413 102.16
+ end F#6 Filled
+1414 102.57
+ fill Some("F#8") X 1 0.25 @ 102.57
+  Cancel { handle: "F#9" }
+  Place { handle: "cap close#10", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1415 102.7
+ end F#8 Filled
+ end F#9 Canceled { cause: User, error: None }
+ fill Some("cap close#10") X 1 0.75 @ 102.7
+1416 101.68
+ fill Some("cap close#10") X 1 0.75 @ 101.68
+1417 102.01
+ end cap close#10 Filled
+1418 101.73
+1419 101.08
+1420 101.3
+1421 101.43
+1422 101.09
+1423 100.83
+1424 101.68
+1425 101.78
+1426 100.8
+1427 100.33
+1428 99.77
+1429 98.99
+1430 100.04
+1431 100.02
+1432 100.49
+1433 100.16
+1434 100.2
+1435 100.58
+1436 99.66
+1437 100.48
+1438 99.58
+1439 100.24
+1440 99.45
+  Place { handle: "E#11", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1441 99.87
+ fill Some("E#11") X 1 1.0 @ 99.87
+  Leg { joins: None, handle: "half#12", side: -1, qty: 0.5, order: Stop { trigger: 98.45 } }
+1442 100.26
+ end E#11 Filled
+1443 100.36
+1444 100.57
+  Place { handle: "drop #13", side: -1, qty: 1.0, order: Market, reduce_only: true }
+1445 101.16
+ fill Some("drop #13") X -1 1.0 @ 101.16
+  Cancel { handle: "half#12" }
+  Place { handle: "E#14", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1446 100.57
+ end drop #13 Filled
+ end half#12 Canceled { cause: User, error: None }
+ fill Some("E#14") X 1 1.0 @ 100.57
+  Leg { joins: None, handle: "half#15", side: -1, qty: 0.5, order: Stop { trigger: 100.16 } }
+1447 99.79
+ end E#14 Filled
+ fill Some("half#15") X -1 0.5 @ 99.79
+1448 100.44
+ end half#15 Filled
+1449 101.15
+  Place { handle: "F#16", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1450 101.08
+ fill Some("F#16") X -1 1.0 @ 101.08
+  Modify { handle: "F#16", qty: Some(1.5), price: None, trigger: None }
+  Leg { joins: None, handle: "F#17", side: 1, qty: 0.5, order: Stop { trigger: 101.59 } }
+  Leg { joins: Some("F#17"), handle: "F#18", side: 1, qty: 0.5, order: Limit { price: 100.06 } }
+  Place { handle: "E#19", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1451 101.76
+ fill Some("F#16") X -1 1.5 @ 101.76
+ fill Some("F#17") X 1 0.5 @ 101.76
+  Cancel { handle: "F#18" }
+ fill Some("E#19") X 1 1.5 @ 101.76
+  Modify { handle: "E#19", qty: Some(3.0), price: None, trigger: None }
+  Cancel { handle: "E#19" }
+1452 101.4
+ end F#16 Filled
+ end F#17 Filled
+ end F#18 Canceled { cause: User, error: None }
+ end E#19 Canceled { cause: User, error: None }
+1453 101.27
+1454 100.44
+1455 100.3
+1456 100.71
+1457 101.44
+1458 100.4
+1459 99.79
+1460 99.3
+1461 98.8
+1462 98.13
+1463 97.52
+1464 98.08
+1465 97.42
+1466 98.53
+1467 97.82
+1468 97.22
+1469 97.05
+1470 97.61
+1471 98.73
+1472 99.02
+1473 98.84
+1474 99.46
+1475 98.67
+1476 97.95
+1477 98.29
+1478 98.66
+1479 98.52
+seen 1400 0.0 NaN [] []
+seen 1401 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1402 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1403 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1404 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1405 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1406 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1407 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1408 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1409 1.0 100.62 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1410 0.0 NaN [] []
+seen 1411 -0.25 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }]
+seen 1412 -1.75 102.09428571428573 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1413 -1.75 102.09428571428573 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1414 -1.5 102.12 [TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1415 -0.75 102.12 [TacticsBookLot { name: "Short", side: Short, qty: 0.75, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 0.75 }]
+seen 1416 0.0 NaN [] []
+seen 1417 0.0 NaN [] []
+seen 1418 0.0 NaN [] []
+seen 1419 0.0 NaN [] []
+seen 1420 0.0 NaN [] []
+seen 1421 0.0 NaN [] []
+seen 1422 0.0 NaN [] []
+seen 1423 0.0 NaN [] []
+seen 1424 0.0 NaN [] []
+seen 1425 0.0 NaN [] []
+seen 1426 0.0 NaN [] []
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 0.0 NaN [] []
+seen 1430 0.0 NaN [] []
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 0.0 NaN [] []
+seen 1434 0.0 NaN [] []
+seen 1435 0.0 NaN [] []
+seen 1436 0.0 NaN [] []
+seen 1437 0.0 NaN [] []
+seen 1438 0.0 NaN [] []
+seen 1439 0.0 NaN [] []
+seen 1440 0.0 NaN [] []
+seen 1441 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1442 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1443 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1444 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1445 0.0 NaN [] []
+seen 1446 1.0 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 1.0 }]
+seen 1447 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1448 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1449 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1450 -0.5 101.08 [TacticsBookLot { name: "Short", side: Short, qty: 0.5, price: 101.08, entry_timestamp: 87000000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87000000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1451 0.0 NaN [] []
+seen 1452 0.0 NaN [] []
+seen 1453 0.0 NaN [] []
+seen 1454 0.0 NaN [] []
+seen 1455 0.0 NaN [] []
+seen 1456 0.0 NaN [] []
+seen 1457 0.0 NaN [] []
+seen 1458 0.0 NaN [] []
+seen 1459 0.0 NaN [] []
+seen 1460 0.0 NaN [] []
+seen 1461 0.0 NaN [] []
+seen 1462 0.0 NaN [] []
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 0.0 NaN [] []
+seen 1466 0.0 NaN [] []
+seen 1467 0.0 NaN [] []
+seen 1468 0.0 NaN [] []
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 0.0 NaN [] []
+seen 1472 0.0 NaN [] []
+seen 1473 0.0 NaN [] []
+seen 1474 0.0 NaN [] []
+seen 1475 0.0 NaN [] []
+seen 1476 0.0 NaN [] []
+seen 1477 0.0 NaN [] []
+seen 1478 0.0 NaN [] []
+seen 1479 0.0 NaN [] []
+after fills [1400, 1405, 1408, 1409, 1410, 1410, 1411, 1413, 1414, 1415, 1440, 1444, 1445, 1446, 1449, 1450, 1450, 1450]
+== bound, capped, live
+1400 100.33
+  Place { handle: "E#1", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1401 100.24
+ fill Some("E#1") X 1 1.0 @ 100.24
+  Leg { joins: None, handle: "half#2", side: -1, qty: 0.5, order: Stop { trigger: 99.33 } }
+1402 100.55
+ end E#1 Filled
+1403 101.13
+1404 101.56
+1405 100.63
+  Modify { handle: "half#2", qty: Some(0.5), price: None, trigger: Some(99.63) }
+  Place { handle: "E#3", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1406 100.62
+ fill Some("E#3") X 1 1.0 @ 100.62
+1407 100.32
+ end E#3 Filled
+1408 100.72
+  Place { handle: "drop #4", side: -1, qty: 2.0, order: Market, reduce_only: true }
+1409 100.65
+ fill Some("drop #4") X -1 1.0 @ 100.65
+1410 101.5
+ fill Some("drop #4") X -1 1.0 @ 101.5
+  Cancel { handle: "half#2" }
+  Place { handle: "E#5", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Place { handle: "F#6", side: -1, qty: 2.5, order: Market, reduce_only: false }
+1411 101.94
+ end drop #4 Filled
+ end half#2 Canceled { cause: User, error: None }
+ fill Some("E#5") X 1 1.0 @ 101.94
+  Leg { joins: None, handle: "half#7", side: -1, qty: 0.5, order: Stop { trigger: 100.5 } }
+ fill Some("F#6") X -1 1.25 @ 101.94
+  Cancel { handle: "half#7" }
+  Modify { handle: "F#6", qty: Some(1.5), price: None, trigger: None }
+  Leg { joins: None, handle: "F#8", side: 1, qty: 0.25, order: Stop { trigger: 102.45 } }
+  Leg { joins: Some("F#8"), handle: "F#9", side: 1, qty: 0.25, order: Limit { price: 100.92 } }
+1412 102.12
+ end E#5 Filled
+ end half#7 Canceled { cause: User, error: None }
+ fill Some("F#6") X -1 1.5 @ 102.12
+1413 102.16
+ end F#6 Filled
+1414 102.57
+ fill Some("F#8") X 1 0.25 @ 102.57
+  Cancel { handle: "F#9" }
+  Place { handle: "cap close#10", side: 1, qty: 1.5, order: Market, reduce_only: true }
+1415 102.7
+ end F#8 Filled
+ end F#9 Canceled { cause: User, error: None }
+ fill Some("cap close#10") X 1 0.75 @ 102.7
+1416 101.68
+ fill Some("cap close#10") X 1 0.75 @ 101.68
+1417 102.01
+ end cap close#10 Filled
+1418 101.73
+1419 101.08
+1420 101.3
+1421 101.43
+1422 101.09
+1423 100.83
+1424 101.68
+1425 101.78
+1426 100.8
+1427 100.33
+1428 99.77
+1429 98.99
+1430 100.04
+1431 100.02
+1432 100.49
+1433 100.16
+1434 100.2
+1435 100.58
+1436 99.66
+1437 100.48
+1438 99.58
+1439 100.24
+1440 99.45
+  Place { handle: "E#11", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1441 99.87
+ fill Some("E#11") X 1 1.0 @ 99.87
+  Leg { joins: None, handle: "half#12", side: -1, qty: 0.5, order: Stop { trigger: 98.45 } }
+1442 100.26
+ end E#11 Filled
+1443 100.36
+1444 100.57
+  Place { handle: "drop #13", side: -1, qty: 1.0, order: Market, reduce_only: true }
+1445 101.16
+ fill Some("drop #13") X -1 1.0 @ 101.16
+  Cancel { handle: "half#12" }
+  Place { handle: "E#14", side: 1, qty: 1.0, order: Market, reduce_only: false }
+1446 100.57
+ end drop #13 Filled
+ end half#12 Canceled { cause: User, error: None }
+ fill Some("E#14") X 1 1.0 @ 100.57
+  Leg { joins: None, handle: "half#15", side: -1, qty: 0.5, order: Stop { trigger: 100.16 } }
+1447 99.79
+ end E#14 Filled
+ fill Some("half#15") X -1 0.5 @ 99.79
+1448 100.44
+ end half#15 Filled
+1449 101.15
+  Place { handle: "F#16", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1450 101.08
+ fill Some("F#16") X -1 1.0 @ 101.08
+  Modify { handle: "F#16", qty: Some(1.5), price: None, trigger: None }
+  Leg { joins: None, handle: "F#17", side: 1, qty: 0.5, order: Stop { trigger: 101.59 } }
+  Leg { joins: Some("F#17"), handle: "F#18", side: 1, qty: 0.5, order: Limit { price: 100.06 } }
+  Place { handle: "E#19", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1451 101.76
+ fill Some("F#16") X -1 1.5 @ 101.76
+ fill Some("F#17") X 1 0.5 @ 101.76
+  Cancel { handle: "F#18" }
+ fill Some("E#19") X 1 1.5 @ 101.76
+  Modify { handle: "E#19", qty: Some(3.0), price: None, trigger: None }
+  Cancel { handle: "E#19" }
+1452 101.4
+ end F#16 Filled
+ end F#17 Filled
+ end F#18 Canceled { cause: User, error: None }
+ end E#19 Canceled { cause: User, error: None }
+1453 101.27
+1454 100.44
+1455 100.3
+1456 100.71
+1457 101.44
+1458 100.4
+1459 99.79
+1460 99.3
+1461 98.8
+1462 98.13
+1463 97.52
+1464 98.08
+1465 97.42
+1466 98.53
+1467 97.82
+1468 97.22
+1469 97.05
+1470 97.61
+1471 98.73
+1472 99.02
+1473 98.84
+1474 99.46
+1475 98.67
+1476 97.95
+1477 98.29
+1478 98.66
+1479 98.52
+seen 1400 0.0 NaN [] []
+seen 1401 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1402 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1403 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1404 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1405 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1406 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1407 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1408 2.0 100.43 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }, TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }, TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1409 1.0 100.62 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.62, entry_timestamp: 84360000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84360000, price: 100.62, size: 1.0, left: 1.0 }]
+seen 1410 0.0 NaN [] []
+seen 1411 -0.25 101.94 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }]
+seen 1412 -1.75 102.09428571428573 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1413 -1.75 102.09428571428573 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 101.94, entry_timestamp: 84660000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84660000, price: 101.94, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1414 -1.5 102.12 [TacticsBookLot { name: "Short", side: Short, qty: 1.5, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 1.5 }]
+seen 1415 -0.75 102.12 [TacticsBookLot { name: "Short", side: Short, qty: 0.75, price: 102.12, entry_timestamp: 84720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84720000, price: 102.12, size: 1.5, left: 0.75 }]
+seen 1416 0.0 NaN [] []
+seen 1417 0.0 NaN [] []
+seen 1418 0.0 NaN [] []
+seen 1419 0.0 NaN [] []
+seen 1420 0.0 NaN [] []
+seen 1421 0.0 NaN [] []
+seen 1422 0.0 NaN [] []
+seen 1423 0.0 NaN [] []
+seen 1424 0.0 NaN [] []
+seen 1425 0.0 NaN [] []
+seen 1426 0.0 NaN [] []
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 0.0 NaN [] []
+seen 1430 0.0 NaN [] []
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 0.0 NaN [] []
+seen 1434 0.0 NaN [] []
+seen 1435 0.0 NaN [] []
+seen 1436 0.0 NaN [] []
+seen 1437 0.0 NaN [] []
+seen 1438 0.0 NaN [] []
+seen 1439 0.0 NaN [] []
+seen 1440 0.0 NaN [] []
+seen 1441 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1442 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1443 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1444 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1445 0.0 NaN [] []
+seen 1446 1.0 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 1.0 }]
+seen 1447 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1448 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1449 0.5 100.57 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.57, entry_timestamp: 86760000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86760000, price: 100.57, size: 1.0, left: 0.5 }]
+seen 1450 -0.5 101.08 [TacticsBookLot { name: "Short", side: Short, qty: 0.5, price: 101.08, entry_timestamp: 87000000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87000000, price: 101.08, size: 0.5, left: 0.5 }]
+seen 1451 0.0 NaN [] []
+seen 1452 0.0 NaN [] []
+seen 1453 0.0 NaN [] []
+seen 1454 0.0 NaN [] []
+seen 1455 0.0 NaN [] []
+seen 1456 0.0 NaN [] []
+seen 1457 0.0 NaN [] []
+seen 1458 0.0 NaN [] []
+seen 1459 0.0 NaN [] []
+seen 1460 0.0 NaN [] []
+seen 1461 0.0 NaN [] []
+seen 1462 0.0 NaN [] []
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 0.0 NaN [] []
+seen 1466 0.0 NaN [] []
+seen 1467 0.0 NaN [] []
+seen 1468 0.0 NaN [] []
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 0.0 NaN [] []
+seen 1472 0.0 NaN [] []
+seen 1473 0.0 NaN [] []
+seen 1474 0.0 NaN [] []
+seen 1475 0.0 NaN [] []
+seen 1476 0.0 NaN [] []
+seen 1477 0.0 NaN [] []
+seen 1478 0.0 NaN [] []
+seen 1479 0.0 NaN [] []
+after fills [1400, 1405, 1408, 1409, 1410, 1410, 1411, 1413, 1414, 1415, 1440, 1444, 1445, 1446, 1449, 1450, 1450, 1450]
+== no exit
+1400 100.33
+1401 100.24
+  Place { handle: "down#1", side: -1, qty: 1.0, order: Market, reduce_only: false }
+1402 100.55
+ fill Some("down#1") X -1 1.0 @ 100.55
+1403 101.13
+ end down#1 Filled
+1404 101.56
+  Place { handle: "up#2", side: 1, qty: 2.0, order: Market, reduce_only: false }
+1405 100.63
+ fill Some("up#2") X 1 2.0 @ 100.63
+1406 100.62
+ end up#2 Filled
+1407 100.32
+  Place { handle: "down#3", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1408 100.72
+ fill Some("down#3") X -1 1.0 @ 100.72
+  Modify { handle: "down#3", qty: Some(2.0), price: None, trigger: None }
+1409 100.65
+ fill Some("down#3") X -1 2.0 @ 100.65
+1410 101.5
+ end down#3 Filled
+  Place { handle: "up#4", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1411 101.94
+ fill Some("up#4") X 1 3.0 @ 101.94
+1412 102.12
+ end up#4 Filled
+1413 102.16
+  Place { handle: "down#5", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1414 102.57
+ fill Some("down#5") X -1 1.0 @ 102.57
+  Modify { handle: "down#5", qty: Some(2.0), price: None, trigger: None }
+1415 102.7
+ fill Some("down#5") X -1 2.0 @ 102.7
+1416 101.68
+ end down#5 Filled
+  Place { handle: "up#6", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1417 102.01
+ fill Some("up#6") X 1 3.0 @ 102.01
+1418 101.73
+ end up#6 Filled
+1419 101.08
+  Place { handle: "down#7", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1420 101.3
+ fill Some("down#7") X -1 1.0 @ 101.3
+  Modify { handle: "down#7", qty: Some(2.0), price: None, trigger: None }
+1421 101.43
+ fill Some("down#7") X -1 2.0 @ 101.43
+1422 101.09
+ end down#7 Filled
+  Place { handle: "up#8", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1423 100.83
+ fill Some("up#8") X 1 3.0 @ 100.83
+1424 101.68
+ end up#8 Filled
+1425 101.78
+  Place { handle: "down#9", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1426 100.8
+ fill Some("down#9") X -1 1.0 @ 100.8
+  Modify { handle: "down#9", qty: Some(2.0), price: None, trigger: None }
+1427 100.33
+ fill Some("down#9") X -1 2.0 @ 100.33
+1428 99.77
+ end down#9 Filled
+  Place { handle: "up#10", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1429 98.99
+ fill Some("up#10") X 1 3.0 @ 98.99
+1430 100.04
+ end up#10 Filled
+1431 100.02
+  Place { handle: "down#11", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1432 100.49
+ fill Some("down#11") X -1 1.0 @ 100.49
+  Modify { handle: "down#11", qty: Some(2.0), price: None, trigger: None }
+1433 100.16
+ fill Some("down#11") X -1 2.0 @ 100.16
+1434 100.2
+ end down#11 Filled
+  Place { handle: "up#12", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1435 100.58
+ fill Some("up#12") X 1 3.0 @ 100.58
+1436 99.66
+ end up#12 Filled
+1437 100.48
+ fill None X -1 0.5 @ 100.48
+  Place { handle: "down#13", side: -1, qty: 1.5, order: Market, reduce_only: false }
+1438 99.58
+ fill Some("down#13") X -1 0.75 @ 99.58
+  Modify { handle: "down#13", qty: Some(1.0), price: None, trigger: None }
+1439 100.24
+ fill Some("down#13") X -1 1.0 @ 100.24
+1440 99.45
+ end down#13 Filled
+  Place { handle: "up#14", side: 1, qty: 2.25, order: Market, reduce_only: false }
+1441 99.87
+ fill Some("up#14") X 1 2.25 @ 99.87
+1442 100.26
+ end up#14 Filled
+1443 100.36
+  Place { handle: "down#15", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1444 100.57
+ fill Some("down#15") X -1 1.0 @ 100.57
+  Modify { handle: "down#15", qty: Some(2.0), price: None, trigger: None }
+1445 101.16
+ fill Some("down#15") X -1 2.0 @ 101.16
+1446 100.57
+ end down#15 Filled
+  Place { handle: "up#16", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1447 99.79
+ fill Some("up#16") X 1 3.0 @ 99.79
+1448 100.44
+ end up#16 Filled
+1449 101.15
+  Place { handle: "down#17", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1450 101.08
+ fill Some("down#17") X -1 1.0 @ 101.08
+  Modify { handle: "down#17", qty: Some(2.0), price: None, trigger: None }
+1451 101.76
+ fill Some("down#17") X -1 2.0 @ 101.76
+1452 101.4
+ end down#17 Filled
+  Place { handle: "up#18", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1453 101.27
+ fill Some("up#18") X 1 3.0 @ 101.27
+1454 100.44
+ end up#18 Filled
+1455 100.3
+  Place { handle: "down#19", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1456 100.71
+ fill Some("down#19") X -1 1.0 @ 100.71
+  Modify { handle: "down#19", qty: Some(2.0), price: None, trigger: None }
+1457 101.44
+ fill Some("down#19") X -1 2.0 @ 101.44
+1458 100.4
+ end down#19 Filled
+  Place { handle: "up#20", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1459 99.79
+ fill Some("up#20") X 1 3.0 @ 99.79
+1460 99.3
+ end up#20 Filled
+1461 98.8
+ fill None X -1 0.5 @ 98.8
+  Place { handle: "down#21", side: -1, qty: 1.5, order: Market, reduce_only: false }
+1462 98.13
+ fill Some("down#21") X -1 0.75 @ 98.13
+  Modify { handle: "down#21", qty: Some(1.0), price: None, trigger: None }
+1463 97.52
+ fill Some("down#21") X -1 1.0 @ 97.52
+1464 98.08
+ end down#21 Filled
+  Place { handle: "up#22", side: 1, qty: 2.25, order: Market, reduce_only: false }
+1465 97.42
+ fill Some("up#22") X 1 2.25 @ 97.42
+1466 98.53
+ end up#22 Filled
+1467 97.82
+  Place { handle: "down#23", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1468 97.22
+ fill Some("down#23") X -1 1.0 @ 97.22
+  Modify { handle: "down#23", qty: Some(2.0), price: None, trigger: None }
+1469 97.05
+ fill Some("down#23") X -1 2.0 @ 97.05
+1470 97.61
+ end down#23 Filled
+  Place { handle: "up#24", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1471 98.73
+ fill Some("up#24") X 1 3.0 @ 98.73
+1472 99.02
+ end up#24 Filled
+1473 98.84
+  Place { handle: "down#25", side: -1, qty: 2.0, order: Market, reduce_only: false }
+1474 99.46
+ fill Some("down#25") X -1 1.0 @ 99.46
+  Modify { handle: "down#25", qty: Some(2.0), price: None, trigger: None }
+1475 98.67
+ fill Some("down#25") X -1 2.0 @ 98.67
+1476 97.95
+ end down#25 Filled
+  Place { handle: "up#26", side: 1, qty: 3.0, order: Market, reduce_only: false }
+1477 98.29
+ fill Some("up#26") X 1 3.0 @ 98.29
+1478 98.66
+ end up#26 Filled
+1479 98.52
+  Place { handle: "down#27", side: -1, qty: 2.0, order: Market, reduce_only: false }
+seen 1400 0.0 NaN [] []
+seen 1401 0.0 NaN [] []
+seen 1402 -1.0 100.55 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 100.55, entry_timestamp: 84120000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84120000, price: 100.55, size: 1.0, left: 1.0 }]
+seen 1403 -1.0 100.55 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 100.55, entry_timestamp: 84120000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84120000, price: 100.55, size: 1.0, left: 1.0 }]
+seen 1404 -1.0 100.55 [TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 100.55, entry_timestamp: 84120000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84120000, price: 100.55, size: 1.0, left: 1.0 }]
+seen 1405 1.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 1.0, left: 1.0 }]
+seen 1406 1.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 1.0, left: 1.0 }]
+seen 1407 1.0 100.63 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.63, entry_timestamp: 84300000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84300000, price: 100.63, size: 1.0, left: 1.0 }]
+seen 1408 0.0 NaN [] []
+seen 1409 -2.0 100.65 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.65, entry_timestamp: 84540000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84540000, price: 100.65, size: 2.0, left: 2.0 }]
+seen 1410 -2.0 100.65 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.65, entry_timestamp: 84540000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84540000, price: 100.65, size: 2.0, left: 2.0 }]
+seen 1411 1.0 101.94 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1412 1.0 101.94 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1413 1.0 101.94 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.94, entry_timestamp: 84660000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84660000, price: 101.94, size: 1.0, left: 1.0 }]
+seen 1414 0.0 NaN [] []
+seen 1415 -2.0 102.7 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 102.7, entry_timestamp: 84900000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84900000, price: 102.7, size: 2.0, left: 2.0 }]
+seen 1416 -2.0 102.7 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 102.7, entry_timestamp: 84900000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 84900000, price: 102.7, size: 2.0, left: 2.0 }]
+seen 1417 1.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 1.0, left: 1.0 }]
+seen 1418 1.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 1.0, left: 1.0 }]
+seen 1419 1.0 102.01 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 102.01, entry_timestamp: 85020000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85020000, price: 102.01, size: 1.0, left: 1.0 }]
+seen 1420 0.0 NaN [] []
+seen 1421 -2.0 101.43 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.43, entry_timestamp: 85260000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85260000, price: 101.43, size: 2.0, left: 2.0 }]
+seen 1422 -2.0 101.43 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.43, entry_timestamp: 85260000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85260000, price: 101.43, size: 2.0, left: 2.0 }]
+seen 1423 1.0 100.83 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1424 1.0 100.83 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1425 1.0 100.83 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.83, entry_timestamp: 85380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85380000, price: 100.83, size: 1.0, left: 1.0 }]
+seen 1426 0.0 NaN [] []
+seen 1427 -2.0 100.33 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.33, entry_timestamp: 85620000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85620000, price: 100.33, size: 2.0, left: 2.0 }]
+seen 1428 -2.0 100.33 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.33, entry_timestamp: 85620000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85620000, price: 100.33, size: 2.0, left: 2.0 }]
+seen 1429 1.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 1.0, left: 1.0 }]
+seen 1430 1.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 1.0, left: 1.0 }]
+seen 1431 1.0 98.99 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.99, entry_timestamp: 85740000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85740000, price: 98.99, size: 1.0, left: 1.0 }]
+seen 1432 0.0 NaN [] []
+seen 1433 -2.0 100.16 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85980000, price: 100.16, size: 2.0, left: 2.0 }]
+seen 1434 -2.0 100.16 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 85980000, price: 100.16, size: 2.0, left: 2.0 }]
+seen 1435 1.0 100.58 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.58, entry_timestamp: 86100000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86100000, price: 100.58, size: 1.0, left: 1.0 }]
+seen 1436 1.0 100.58 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.58, entry_timestamp: 86100000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86100000, price: 100.58, size: 1.0, left: 1.0 }]
+seen 1437 0.5 100.58 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.58, entry_timestamp: 86100000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86100000, price: 100.58, size: 1.0, left: 0.5 }]
+seen 1438 -0.25 99.58 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 99.58, entry_timestamp: 86280000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 86280000, price: 99.58, size: 0.25, left: 0.25 }]
+seen 1439 -1.25 100.10799999999999 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 99.58, entry_timestamp: 86280000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 100.24, entry_timestamp: 86340000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 86280000, price: 99.58, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 86340000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1440 -1.25 100.10799999999999 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 99.58, entry_timestamp: 86280000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 100.24, entry_timestamp: 86340000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 86280000, price: 99.58, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 86340000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1441 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1442 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1443 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1444 0.0 NaN [] []
+seen 1445 -2.0 101.16 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 86700000, price: 101.16, size: 2.0, left: 2.0 }]
+seen 1446 -2.0 101.16 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.16, entry_timestamp: 86700000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 86700000, price: 101.16, size: 2.0, left: 2.0 }]
+seen 1447 1.0 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1448 1.0 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1449 1.0 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 86820000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86820000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1450 0.0 NaN [] []
+seen 1451 -2.0 101.76 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.76, entry_timestamp: 87060000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87060000, price: 101.76, size: 2.0, left: 2.0 }]
+seen 1452 -2.0 101.76 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.76, entry_timestamp: 87060000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87060000, price: 101.76, size: 2.0, left: 2.0 }]
+seen 1453 1.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 1.0, left: 1.0 }]
+seen 1454 1.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 1.0, left: 1.0 }]
+seen 1455 1.0 101.27 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 101.27, entry_timestamp: 87180000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87180000, price: 101.27, size: 1.0, left: 1.0 }]
+seen 1456 0.0 NaN [] []
+seen 1457 -2.0 101.44 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.44, entry_timestamp: 87420000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87420000, price: 101.44, size: 2.0, left: 2.0 }]
+seen 1458 -2.0 101.44 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 101.44, entry_timestamp: 87420000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87420000, price: 101.44, size: 2.0, left: 2.0 }]
+seen 1459 1.0 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1460 1.0 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 1.0 }]
+seen 1461 0.5 99.79 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 99.79, entry_timestamp: 87540000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87540000, price: 99.79, size: 1.0, left: 0.5 }]
+seen 1462 -0.25 98.13 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 98.13, entry_timestamp: 87720000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87720000, price: 98.13, size: 0.25, left: 0.25 }]
+seen 1463 -1.25 97.642 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 98.13, entry_timestamp: 87720000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 97.52, entry_timestamp: 87780000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87720000, price: 98.13, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 87780000, price: 97.52, size: 1.0, left: 1.0 }]
+seen 1464 -1.25 97.642 [TacticsBookLot { name: "Short", side: Short, qty: 0.25, price: 98.13, entry_timestamp: 87720000 }, TacticsBookLot { name: "Short", side: Short, qty: 1.0, price: 97.52, entry_timestamp: 87780000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 87720000, price: 98.13, size: 0.25, left: 0.25 }, TacticsBookBinding { name: "Short", side: Short, entry_ms: 87780000, price: 97.52, size: 1.0, left: 1.0 }]
+seen 1465 1.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 1.0 }]
+seen 1466 1.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 1.0 }]
+seen 1467 1.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 1.0 }]
+seen 1468 0.0 NaN [] []
+seen 1469 -2.0 97.05 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 97.05, entry_timestamp: 88140000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88140000, price: 97.05, size: 2.0, left: 2.0 }]
+seen 1470 -2.0 97.05 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 97.05, entry_timestamp: 88140000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88140000, price: 97.05, size: 2.0, left: 2.0 }]
+seen 1471 1.0 98.73 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1472 1.0 98.73 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1473 1.0 98.73 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.73, entry_timestamp: 88260000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88260000, price: 98.73, size: 1.0, left: 1.0 }]
+seen 1474 0.0 NaN [] []
+seen 1475 -2.0 98.67 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 98.67, entry_timestamp: 88500000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88500000, price: 98.67, size: 2.0, left: 2.0 }]
+seen 1476 -2.0 98.67 [TacticsBookLot { name: "Short", side: Short, qty: 2.0, price: 98.67, entry_timestamp: 88500000 }] [TacticsBookBinding { name: "Short", side: Short, entry_ms: 88500000, price: 98.67, size: 2.0, left: 2.0 }]
+seen 1477 1.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 1.0, left: 1.0 }]
+seen 1478 1.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 1.0, left: 1.0 }]
+seen 1479 1.0 98.29 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.29, entry_timestamp: 88620000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88620000, price: 98.29, size: 1.0, left: 1.0 }]
+after fills [1401, 1404, 1407, 1408, 1410, 1413, 1414, 1416, 1419, 1420, 1422, 1425, 1426, 1428, 1431, 1432, 1434, 1437, 1438, 1440, 1443, 1444, 1446, 1449, 1450, 1452, 1455, 1456, 1458, 1461, 1462, 1464, 1467, 1468, 1470, 1473, 1474, 1476]
+== two symbols
+1400 100.33
+  Place { handle: "own#1", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "own#2", side: -1, qty: 1.0, order: Stop { trigger: 99.33 } }
+1401 100.24
+ fill Some("own#1") X 1 1.0 @ 100.24
+1402 100.55
+ end own#1 Filled
+  On("Y", Place { handle: "o#3", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#4", side: 1, qty: 1.0, order: Stop { trigger: 101.55 } })
+  On("Y", Leg { joins: Some("o#4"), handle: "o#5", side: 1, qty: 1.0, order: Limit { price: 99.55 } })
+1403 101.13
+ fill Some("o#3") Y -1 1.0 @ 101.13
+1404 101.56
+ end o#3 Filled
+ fill Some("o#4") Y 1 1.0 @ 101.56
+  Cancel { handle: "o#5" }
+1405 100.63
+ end o#4 Filled
+ end o#5 Canceled { cause: User, error: None }
+1406 100.62
+1407 100.32
+1408 100.72
+  Modify { handle: "own#2", qty: Some(1.0), price: None, trigger: Some(99.72) }
+1409 100.65
+1410 101.5
+  On("Y", Place { handle: "o#6", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#7", side: 1, qty: 1.0, order: Stop { trigger: 102.5 } })
+  On("Y", Leg { joins: Some("o#7"), handle: "o#8", side: 1, qty: 1.0, order: Limit { price: 100.5 } })
+1411 101.94
+ fill Some("o#6") Y -1 1.0 @ 101.94
+1412 102.12
+ end o#6 Filled
+1413 102.16
+1414 102.57
+ fill Some("o#7") Y 1 1.0 @ 102.57
+  Cancel { handle: "o#8" }
+1415 102.7
+ end o#7 Filled
+ end o#8 Canceled { cause: User, error: None }
+1416 101.68
+  Modify { handle: "own#2", qty: Some(1.0), price: None, trigger: Some(100.68) }
+1417 102.01
+1418 101.73
+  On("Y", Place { handle: "o#9", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#10", side: 1, qty: 1.0, order: Stop { trigger: 102.73 } })
+  On("Y", Leg { joins: Some("o#10"), handle: "o#11", side: 1, qty: 1.0, order: Limit { price: 100.73 } })
+1419 101.08
+ fill Some("o#9") Y -1 1.0 @ 101.08
+1420 101.3
+ end o#9 Filled
+1421 101.43
+1422 101.09
+  On("Y", Place { handle: "drop o#12", side: 1, qty: 1.0, order: Market, reduce_only: true })
+1423 100.83
+ fill Some("drop o#12") Y 1 1.0 @ 100.83
+  Cancel { handle: "o#10" }
+  Cancel { handle: "o#11" }
+1424 101.68
+ end drop o#12 Filled
+ end o#10 Canceled { cause: User, error: None }
+ end o#11 Canceled { cause: User, error: None }
+  Modify { handle: "own#2", qty: Some(1.0), price: None, trigger: Some(100.68) }
+1425 101.78
+1426 100.8
+  On("Y", Place { handle: "o#13", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#14", side: 1, qty: 1.0, order: Stop { trigger: 101.8 } })
+  On("Y", Leg { joins: Some("o#14"), handle: "o#15", side: 1, qty: 1.0, order: Limit { price: 99.8 } })
+1427 100.33
+ fill Some("own#2") X -1 1.0 @ 100.33
+ fill Some("o#13") Y -1 1.0 @ 100.33
+1428 99.77
+ end own#2 Filled
+ end o#13 Filled
+ fill Some("o#15") Y 1 1.0 @ 99.77
+  Cancel { handle: "o#14" }
+1429 98.99
+ end o#15 Filled
+ end o#14 Canceled { cause: User, error: None }
+1430 100.04
+1431 100.02
+1432 100.49
+  Place { handle: "own#16", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "own#17", side: -1, qty: 1.0, order: Stop { trigger: 99.49 } }
+1433 100.16
+ fill Some("own#16") X 1 1.0 @ 100.16
+1434 100.2
+ end own#16 Filled
+  On("Y", Place { handle: "o#18", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#19", side: 1, qty: 1.0, order: Stop { trigger: 101.2 } })
+  On("Y", Leg { joins: Some("o#19"), handle: "o#20", side: 1, qty: 1.0, order: Limit { price: 99.2 } })
+1435 100.58
+ fill Some("o#18") Y -1 1.0 @ 100.58
+1436 99.66
+ end o#18 Filled
+1437 100.48
+ fill None X -1 0.5 @ 100.48
+1438 99.58
+  On("Y", Place { handle: "drop o#21", side: 1, qty: 1.0, order: Market, reduce_only: true })
+1439 100.24
+ fill Some("drop o#21") Y 1 1.0 @ 100.24
+  Cancel { handle: "o#19" }
+  Cancel { handle: "o#20" }
+1440 99.45
+ end drop o#21 Filled
+ end o#19 Canceled { cause: User, error: None }
+ end o#20 Canceled { cause: User, error: None }
+ fill Some("own#17") X -1 0.5 @ 99.45
+  Place { handle: "own#22", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "own#23", side: -1, qty: 1.0, order: Stop { trigger: 98.45 } }
+1441 99.87
+ fill Some("own#22") X 1 1.0 @ 99.87
+1442 100.26
+ end own#22 Filled
+  On("Y", Place { handle: "o#24", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#25", side: 1, qty: 1.0, order: Stop { trigger: 101.26 } })
+  On("Y", Leg { joins: Some("o#25"), handle: "o#26", side: 1, qty: 1.0, order: Limit { price: 99.26 } })
+1443 100.36
+ fill Some("o#24") Y -1 1.0 @ 100.36
+1444 100.57
+ end o#24 Filled
+1445 101.16
+1446 100.57
+  On("Y", Place { handle: "drop o#27", side: 1, qty: 1.0, order: Market, reduce_only: true })
+1447 99.79
+ fill Some("drop o#27") Y 1 1.0 @ 99.79
+  Cancel { handle: "o#25" }
+  Cancel { handle: "o#26" }
+1448 100.44
+ end drop o#27 Filled
+ end o#25 Canceled { cause: User, error: None }
+ end o#26 Canceled { cause: User, error: None }
+  Modify { handle: "own#23", qty: Some(1.0), price: None, trigger: Some(99.44) }
+1449 101.15
+1450 101.08
+  On("Y", Place { handle: "o#28", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#29", side: 1, qty: 1.0, order: Stop { trigger: 102.08 } })
+  On("Y", Leg { joins: Some("o#29"), handle: "o#30", side: 1, qty: 1.0, order: Limit { price: 100.08 } })
+1451 101.76
+ fill Some("o#28") Y -1 1.0 @ 101.76
+1452 101.4
+ end o#28 Filled
+1453 101.27
+1454 100.44
+  On("Y", Place { handle: "drop o#31", side: 1, qty: 1.0, order: Market, reduce_only: true })
+1455 100.3
+ fill Some("drop o#31") Y 1 1.0 @ 100.3
+  Cancel { handle: "o#29" }
+  Cancel { handle: "o#30" }
+1456 100.71
+ end drop o#31 Filled
+ end o#29 Canceled { cause: User, error: None }
+ end o#30 Canceled { cause: User, error: None }
+  Modify { handle: "own#23", qty: Some(1.0), price: None, trigger: Some(99.71) }
+1457 101.44
+1458 100.4
+  On("Y", Place { handle: "o#32", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#33", side: 1, qty: 1.0, order: Stop { trigger: 101.4 } })
+  On("Y", Leg { joins: Some("o#33"), handle: "o#34", side: 1, qty: 1.0, order: Limit { price: 99.4 } })
+1459 99.79
+ fill Some("o#32") Y -1 1.0 @ 99.79
+1460 99.3
+ end o#32 Filled
+ fill Some("own#17") X -1 0.5 @ 99.3
+ fill Some("own#23") X -1 0.5 @ 99.3
+ fill Some("o#34") Y 1 1.0 @ 99.3
+  Cancel { handle: "o#33" }
+1461 98.8
+ end own#17 Filled
+ end o#34 Filled
+ end o#33 Canceled { cause: User, error: None }
+1462 98.13
+1463 97.52
+1464 98.08
+  Place { handle: "own#35", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "own#36", side: -1, qty: 1.0, order: Stop { trigger: 97.08 } }
+1465 97.42
+ fill Some("own#35") X 1 1.0 @ 97.42
+1466 98.53
+ end own#35 Filled
+ fill Some("own#23") X -1 0.5 @ 98.53
+  On("Y", Place { handle: "o#37", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#38", side: 1, qty: 1.0, order: Stop { trigger: 99.53 } })
+  On("Y", Leg { joins: Some("o#38"), handle: "o#39", side: 1, qty: 1.0, order: Limit { price: 97.53 } })
+1467 97.82
+ end own#23 Filled
+ fill Some("o#37") Y -1 1.0 @ 97.82
+1468 97.22
+ end o#37 Filled
+ fill Some("o#39") Y 1 1.0 @ 97.22
+  Cancel { handle: "o#38" }
+1469 97.05
+ end o#39 Filled
+ end o#38 Canceled { cause: User, error: None }
+ fill Some("own#36") X -1 0.5 @ 97.05
+1470 97.61
+1471 98.73
+1472 99.02
+  Place { handle: "own#40", side: 1, qty: 1.0, order: Market, reduce_only: false }
+  Leg { joins: None, handle: "own#41", side: -1, qty: 1.0, order: Stop { trigger: 98.02 } }
+1473 98.84
+ fill Some("own#40") X 1 1.0 @ 98.84
+1474 99.46
+ end own#40 Filled
+  On("Y", Place { handle: "o#42", side: -1, qty: 1.0, order: Market, reduce_only: false })
+  On("Y", Leg { joins: None, handle: "o#43", side: 1, qty: 1.0, order: Stop { trigger: 100.46 } })
+  On("Y", Leg { joins: Some("o#43"), handle: "o#44", side: 1, qty: 1.0, order: Limit { price: 98.46 } })
+1475 98.67
+ fill Some("o#42") Y -1 1.0 @ 98.67
+1476 97.95
+ end o#42 Filled
+ fill Some("own#41") X -1 1.0 @ 97.95
+ fill Some("o#44") Y 1 1.0 @ 97.95
+  Cancel { handle: "o#43" }
+1477 98.29
+ end own#41 Filled
+ end o#44 Filled
+ end o#43 Canceled { cause: User, error: None }
+1478 98.66
+1479 98.52
+seen 1400 0.0 NaN [] []
+seen 1401 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1402 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1403 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1404 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1405 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1406 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1407 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1408 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1409 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1410 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1411 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1412 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1413 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1414 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1415 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1416 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1417 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1418 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1419 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1420 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1421 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1422 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1423 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1424 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1425 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1426 1.0 100.24 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.24, entry_timestamp: 84060000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 84060000, price: 100.24, size: 1.0, left: 1.0 }]
+seen 1427 0.0 NaN [] []
+seen 1428 0.0 NaN [] []
+seen 1429 0.0 NaN [] []
+seen 1430 0.0 NaN [] []
+seen 1431 0.0 NaN [] []
+seen 1432 0.0 NaN [] []
+seen 1433 1.0 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 1.0 }]
+seen 1434 1.0 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 1.0 }]
+seen 1435 1.0 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 1.0 }]
+seen 1436 1.0 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 1.0 }]
+seen 1437 0.5 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 0.5 }]
+seen 1438 0.5 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 0.5 }]
+seen 1439 0.5 100.16 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 100.16, entry_timestamp: 85980000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 85980000, price: 100.16, size: 1.0, left: 0.5 }]
+seen 1440 0.0 NaN [] []
+seen 1441 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1442 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1443 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1444 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1445 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1446 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1447 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1448 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1449 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1450 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1451 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1452 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1453 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1454 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1455 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1456 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1457 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1458 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1459 1.0 99.87 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 99.87, entry_timestamp: 86460000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 86460000, price: 99.87, size: 1.0, left: 1.0 }]
+seen 1460 0.0 NaN [] []
+seen 1461 0.0 NaN [] []
+seen 1462 0.0 NaN [] []
+seen 1463 0.0 NaN [] []
+seen 1464 0.0 NaN [] []
+seen 1465 1.0 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 1.0 }]
+seen 1466 0.5 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 0.5 }]
+seen 1467 0.5 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 0.5 }]
+seen 1468 0.5 97.42 [TacticsBookLot { name: "Long", side: Long, qty: 0.5, price: 97.42, entry_timestamp: 87900000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 87900000, price: 97.42, size: 1.0, left: 0.5 }]
+seen 1469 0.0 NaN [] []
+seen 1470 0.0 NaN [] []
+seen 1471 0.0 NaN [] []
+seen 1472 0.0 NaN [] []
+seen 1473 1.0 98.84 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.84, entry_timestamp: 88380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88380000, price: 98.84, size: 1.0, left: 1.0 }]
+seen 1474 1.0 98.84 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.84, entry_timestamp: 88380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88380000, price: 98.84, size: 1.0, left: 1.0 }]
+seen 1475 1.0 98.84 [TacticsBookLot { name: "Long", side: Long, qty: 1.0, price: 98.84, entry_timestamp: 88380000 }] [TacticsBookBinding { name: "Long", side: Long, entry_ms: 88380000, price: 98.84, size: 1.0, left: 1.0 }]
+seen 1476 0.0 NaN [] []
+seen 1477 0.0 NaN [] []
+seen 1478 0.0 NaN [] []
+seen 1479 0.0 NaN [] []
+after fills [1400, 1402, 1403, 1410, 1413, 1418, 1422, 1426, 1426, 1427, 1432, 1434, 1438, 1439, 1440, 1442, 1446, 1450, 1454, 1458, 1459, 1459, 1464, 1466, 1467, 1468, 1472, 1474, 1475, 1475]

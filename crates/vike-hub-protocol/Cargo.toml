@@ -1,0 +1,82 @@
+[package]
+name = "vike-hub-protocol"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "The substrate BOTH hub protocols share: the HMAC-SHA256 nonce-challenge handshake generalized over its domain separator (auth), and the length-prefixed frame codec (frame). No vike-* dependency but the floor crates vike-utility (its lowercase hex) and vike-errors (error_enum!) — it is the crate below vike-datahub-client and vike-tradehub-client, which speak the two protocols and depend on it rather than on each other."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `leaf` — a crate that
+# names AT MOST the floor. This one names only the floor crates vike-utility and vike-errors (layer 3, the one lowercase hex and error_enum!; FLOOR_EDGES rows of
+# crates/vike-ops/tests/architecture/layer_gate/vike_free.rs), never a domain crate, which is the
+# property that lets both hub protocols sit above it as PEERS rather than as a ladder.
+#
+# Why this is a crate of its own rather than a module of either client:
+# docs/decisions/0107-the-node-protocol-substrate-is-a-crate-below-both-clients.md.
+[package.metadata.vike]
+layer = 15
+
+[dependencies]
+# The HMAC-SHA256 the handshake signs with — the EXACT crates
+# `crates/vike-bridge-core/src/signer.rs` already links, so this adds ZERO new external packages to
+# the workspace audit surface (deny.toml bans a second crypto crate).
+# `sha2` is also `src/access.rs`'s digest of a secret; `src/hash.rs`'s digests are `ring`'s (below).
+hmac = { workspace = true }
+sha2 = { workspace = true }
+# `hex::hex_lower`, the workspace's one lowercase hex (`src/hash.rs`'s digests, `src/auth.rs`'s `key_fingerprint`), and
+# `errors::FailureOutcome`, the word `src/call.rs`'s `HubCallError::failure_outcome` answers in: the helper floor, std only and itself
+# vike-free, this crate's one `FLOOR_EDGES` row (decision 0107's amendment). Its `serde` feature: the refusal frame's
+# rows (`errors::SourceDiagnostic`, `src/refusal.rs`'s `HubRefusal::diagnostics`); serde is already this crate's.
+vike-utility = { path = "../vike-utility", features = ["serde"] }
+# `vike_errors::error_enum!`, which declares this crate's refusals with their catalog ids (decision 0319).
+vike-errors = { path = "../vike-errors" }
+# A device's own Ed25519 key pair and its signature check (`src/access.rs`, decision 0288): the crate rustls already
+# links as its provider, so no new external package and no second crypto stack (deny.toml). Also `src/hash.rs`'s
+# SHA-256: assembly at every opt-level, where a debug build's `sha2` hashed a 1 GB program in 20+ s (that file's doc).
+ring = { workspace = true }
+# The door's signed pass (`src/pass.rs`, the research-cloud plan's row 10.3): a JWT's parts and the pass keys' row are
+# base64url. The workspace's one base64 crate, already in the lockfile, so no new package.
+base64 = { workspace = true }
+# The per-connection auth NONCE (`auth::fresh_nonce`) — 32 bytes from the OS-backed default
+# generator, which is what makes a captured handshake transcript unreplayable against a later
+# connection.
+#
+# ⚠ It lives in THIS crate rather than in either server because
+# `crates/vike-ops/tests/architecture/clock_pin/ratchet.rs`'s `no_scoped_crate_declares_an_rng_dependency`
+# forbids `vike-backtest` — one of the daemons speaking this protocol — from naming an RNG at all.
+rand = { workspace = true }
+# `Scope`/`HubKeys` derive on the auth side; the frame codec serializes and deserializes whatever
+# its caller hands it, which is what keeps this crate ignorant of BOTH protocols' schemas.
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The MSGPACK frame body a client negotiates per connection (`src/frame.rs`'s `BodyCodec`, "JSON only at the
+# edges", 2026-11-19): msgpack with field names, and LZ4 for a client on a thin link; and the child pipe's
+# positional msgpack body (`src/child_pipe.rs`: a hub and the child it starts from its own executable, behind a
+# build check). Both workspace pins already in the tree (the sandbox pipe's msgpack, the bar columns' LZ4): no new
+# package, no C build for the desktop.
+rmp-serde = { workspace = true }
+lz4_flex = { workspace = true }
+# `ws-schema`'s derives (below). OPTIONAL and off, so no shipped build carries it.
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+# A self-deleting temp file for the file-hash test (`src/hash_tests.rs`): what the journal scratch gate asks of a test
+# that writes under the temp dir, so a failed run leaves nothing behind.
+tempfile = { workspace = true }
+# Self-referential dev-dep (the `vike-account-manager` idiom): turns `test-support` on for THIS crate's own tests,
+# so `src/test_support/wire_text_tests.rs` checks the probe every consumer's wire guard stands on.
+vike-hub-protocol = { path = ".", features = ["test-support"] }
+
+# `crate::test_support`: the wire-golden checks (round trip through the frame codec, the subset compare,
+# the coverage walk over `fixtures/`) the gatewayhub-client, market-stream and datahub-client tag suites
+# share. Turned on only by those crates' DEV edges; no shipped edge may enable it
+# (`crates/vike-ops/tests/architecture/test_surface_gate.rs`).
+[features]
+test-support = []
+# The `JsonSchema` of the frames both research hubs answer with (the refusal frame, the status block, a run's
+# progress), for the page's schema of the `/ws` door (the research-cloud plan's row 10.6). Off by default: only a
+# client crate's own `ws-schema` turns it on, and nothing that ships turns that on.
+ws-schema = ["dep:schemars", "vike-errors/ws-schema", "vike-utility/ws-schema"]
+
+[lints]
+workspace = true

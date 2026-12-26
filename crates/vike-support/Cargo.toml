@@ -1,0 +1,67 @@
+[package]
+name = "vike-support"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike support collector — collects the perishable evidence of a run (every program's log lines of a window, the journal segments and the latest engine snapshot, the agent transcript, the active run profile, vike's own processes, the user's note and the parts a door hands in, a masked environment) into ONE masked zip under 19 MiB the user sends to support, and never sends anything itself (decision 0306). It was the trading core's `incident` module until it moved here and took the name `support`; its `incident` bin is retired, since the doors are `vike-trader support bundle` and the GUI's button. `src/lib.rs`'s module doc is the contract."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `engine` — a crate
+# composed over a layer-25 crate: its highest normal vike-* edge is vike-journal (25). Not 35: vike-trader sits there
+# and could not name it (decision 0306, verdict 1).
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 30
+
+[dependencies]
+# The journal's lock-free reader (`Journal::read_from_latest_snap_located`, from the newest `Snapshot` on) and
+# its records: the segments a bundle freezes and the latest `Snapshot` it reads the engines from. Never the
+# writer, so a live node is safe. Layer 25.
+vike-journal = { path = "../vike-journal" }
+# `state_hash`, recomputed over the snapshot's engines (`EngineSnapshot`) beside the stored one. ⚠ Default
+# features OFF: `runtime` is tokio, which `vike-trader` (a door) must not link
+# (`scripts/ci_feature_suite.sh`'s `light-consumers` lane greps for them); neither type needs it.
+vike-execution = { path = "../vike-execution", default-features = false }
+# The words a masked value prints (`redact::SET`, `UNSET`, `REDACTED`) and the run profile's validation
+# (`ProfileRun::from_toml_str`).
+vike-config = { path = "../vike-config" }
+# The STRICT secret rule every text part and the environment dump mask by
+# (`secret_names::matches_secret_rule`). Layer 12, already in this graph through vike-config.
+vike-venues = { path = "../vike-venues" }
+# The settings-database read: the ACTIVE daemon row's run part (`profile_store`, `active_run_profile`, the
+# doors' one run-row read).
+vike-secrets = { path = "../vike-secrets" }
+# The `log_files` reads: every slot and part of a window, counted by age and cut to the newest span.
+vike-log = { path = "../vike-log" }
+# The manifest's build: the binary's compile-time identity (`summary`), never a `git` run. A leaf (layer 15)
+# every door already links.
+vike-buildinfo = { path = "../vike-buildinfo" }
+# The clock, the UTC renderings and `secret::key_tail`, the masked fingerprint.
+vike-model = { path = "../vike-model" }
+# `fnv` (the profile's hash), `bytes` (the printed list), `atomic_file` (the one write) and, through its
+# `zip` feature, our own zip writer (decision 0306, verdict 3; `flate2` rides that feature).
+vike-utility = { path = "../vike-utility", features = ["zip"] }
+# The doors' `--since`: a vike interval (`interval::bar_step_ms`, through `parse_since`).
+vike-marketdata = { path = "../vike-marketdata" }
+# serde derives the manifest, serde_json writes it.
+serde = { workspace = true }
+serde_json = { workspace = true }
+# A file the collector cannot read is warned and skipped, never fatal.
+tracing = { workspace = true }
+
+[dev-dependencies]
+# A reference zip reader, to prove a packed bundle opens outside our own code (the root `Cargo.toml` pins it
+# dev-only, decision 0306, verdict 3).
+zip = { workspace = true }
+# A real journal with a `Snapshot` of a real engine (`testing::RecordingClient` behind `test-support`), so the
+# bundle's `engine_snapshot.json` and its `state_hash` are read from what a node writes. Dev only: the normal
+# edge above keeps `runtime` off.
+vike-execution = { path = "../vike-execution", features = ["test-support"] }
+vike-risk = { path = "../vike-risk" }
+# `ATTACHMENT_CAP_BYTES`, the cap the GUI's send holds a bundle to, pinned equal to `BUNDLE_CAP_BYTES` by a test.
+# Dev only: this crate links no network code (decision 0306, verdict 9).
+vike-alerting = { path = "../vike-alerting" }
+
+# Workspace lint policy (root manifest): forbids `unsafe_code`.
+[lints]
+workspace = true

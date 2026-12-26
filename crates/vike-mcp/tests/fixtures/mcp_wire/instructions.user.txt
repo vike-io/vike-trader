@@ -1,0 +1,5 @@
+This is vike's research surface: check strategies, and backtest, sweep and walk-forward them on the server's history. It trades nothing: no tool here reaches a live node or places an order. `save_strategy_file` is PREVIEW-GATED: it writes only on a second call carrying `confirm` AND that preview's `preview_token`.
+
+No tool on this server reads or writes a credential, and none can arm a venue.
+
+Never invent a tool name, and never report an operator-side command as something you ran.

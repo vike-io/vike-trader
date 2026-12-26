@@ -1,0 +1,143 @@
+{
+  "argv": [
+    "--profile",
+    "user",
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "prompts.user",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "prompts/list",
+        "params": {}
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "prompts": [
+            {
+              "description": "Get market data into the local history store so a backtest has something to run over. Use when a user says they have no data, asks how to download or fetch bars, asks for BTCUSDT (or any symbol) history, says list_series came back empty, asks what a fresh install can run, or asks for demo or sample data to try the tools on (none ships; say so, and load real data). Covers `vike-trader data history fetch VENUE:SYMBOL:INTERVAL` for REAL public bars (most venues need no credentials and no venue account; `vike-trader data source show VENUE` says what one needs), `vike-trader data history fetch --source starter` for the PUBLISHED dataset where no venue can be reached, `vike-trader data history export` for getting a slice back out through a datahub, `vike-trader data history import` for a vendor archive the user synced onto the datahub's box (Dukascopy's tick files, Binance's aggTrades zips), choosing a window, where the store lives, and reading the result back with list_series before believing the fetch landed.",
+              "name": "get-market-data"
+            },
+            {
+              "description": "Read a vike backtest report honestly — every TradingResults row (final_equity, total_return, n_trades, win_rate, sharpe, max_drawdown, profit_factor, funding_paid, per_symbol_pnl, zero_trade, strategy_failures), what the Sharpe annualization factor is for the profile's interval, the overfitting checks (n_candidates, deflated Sharpe, PBO, walk-forward consistency) to run before believing a Sharpe, and what the compact report cannot tell you (no trade list, no equity curve, no Monte Carlo). Use when a user asks to interpret, explain, evaluate, trust, compare or summarize backtest results, a Sharpe ratio, a drawdown, a win rate, a zero-trade run, a strategy that failed or was disabled during the run, or asks \"is this strategy overfit\" / \"is this Sharpe real\" after run_backtest. Also covers re-reading a run already on disk — the whole tearsheet as one HTML page, the metric catalog, and which section flags are still refused and what answers instead.",
+              "name": "read-a-backtest-report"
+            },
+            {
+              "description": "Record a live market feed to a tape with `vike-backend datahub --recorder-profile`, built from `vike-trader config profile create recorder` rather than a file, prove the recorder is really recording, then replay the result — a recorded market TAPE through the backtest engine via list_series + run_backtest — and say what a replay of a live session's COMMAND JOURNAL through the real core would prove. Use when asked to record a feed, capture a tape, build your own history store, backtest a market you watched, replay a session, replay a recorded tape, replay a journal, verify a live run was deterministic, turn a recording into a backtest series, or when \"replay\" is ambiguous and you must decide which of the two it means.",
+              "name": "record-and-replay-a-session"
+            },
+            {
+              "description": "Run a strategy over stored history on the Vike backtest daemon (series inventory from a vike-datahub) and read the report. Use when the user asks to backtest, test a strategy on history, run a profile, check whether a strategy trades or profits on past bars, or try a strategy file against BTCUSDT (or any stored series). Also use when the user asks whether the server actually HAS the history a profile names, wants to see what a run will read first, asks to plan or dry-run a backtest, wants a run refused when the window is not covered, asks about missing bars, gaps or survivorship bias in a symbol list, or asks how a multi-symbol step is decided. Covers the profile TOML, discovering series and strategy files (list_series, list_strategies), planning with data.explain, arming the coverage gate (require_coverage, max_gap, on_gap, universe, run.decide), calling run_backtest, and reading TradingResults (final_equity, total_return, sharpe, max_drawdown, zero_trade, strategy_failures). Needs no credentials.",
+              "name": "run-a-backtest"
+            },
+            {
+              "description": "Optimize a strategy's parameters honestly on the Vike backtest daemon - expand a [paramscan] grid with run_sweep, rank it (rank_by sharpe/return/max_dd/equity/multi) under a chosen optimizer (grid, euler, tpe, genetic), then prove the winner out of sample with run_walk_forward's anchored windows and read profitable_step_share before believing the rank. Use when asked to sweep, grid-search, tune or optimize parameters, to run a walk-forward or out-of-sample test, to check whether a backtest result is overfit or curve-fit, to interpret out_of_sample_return, out_of_sample_sharpe, walkforward_consistency or n_splits, or when asked which search methods exist (--list-optimizers), how to disqualify a candidate with too few trades (--min-trades) or how to watch a long search (--progress).",
+              "name": "sweep-and-walk-forward"
+            },
+            {
+              "description": "Author a Rhai trading strategy for Vike — start from a starter template, check every indicator name against the host-bound roster, declare param() knobs, compile it (compile IS validation), read the knobs back, then backtest it. Use when asked to write, create, draft, edit, fix, validate, compile or lint a Rhai strategy or .rhai script, when a strategy \"compiles but never trades\", when you need the list of indicators a strategy can call (sma, rsi, bollinger_mid …), the strategy templates, or a strategy's tunable parameters, and before handing a script to run_backtest or run_sweep.",
+              "name": "write-a-rhai-strategy"
+            },
+            {
+              "description": "Author a Rust trading strategy for Vike as an order-language rule — the file header ([strategy], [params.*], [run]), the pub fn rule entry, the Rule trait's on_bar, the strategy object's verbs (entry, exit, close, cancel) spelled in Rust, knobs read from Params, indicators through IndicatorLine — then build it on the server (build_strategy_file answers the compiler's diagnostics), save it and backtest it. Use when asked to write, port, edit, fix or build a Rust strategy or .rs strategy file, when a Rust strategy does not build or never trades, or when you need the Rust spelling of a verb a Rhai script writes.",
+              "name": "write-a-rust-strategy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "prompts/get",
+        "params": {
+          "name": "arm-a-venue"
+        }
+      }
+    },
+    {
+      "recv": {
+        "error": {
+          "code": -32602,
+          "message": "unknown prompt: \"arm-a-venue\" — call prompts/list for what this server serves"
+        },
+        "id": 2,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "send": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "prompts/get",
+        "params": {
+          "name": "triage-a-stuck-order"
+        }
+      }
+    },
+    {
+      "recv": {
+        "error": {
+          "code": -32602,
+          "message": "unknown prompt: \"triage-a-stuck-order\" — call prompts/list for what this server serves"
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "prompts/get",
+        "params": {
+          "name": "no_such_prompt"
+        }
+      }
+    },
+    {
+      "recv": {
+        "error": {
+          "code": -32602,
+          "message": "unknown prompt: \"no_such_prompt\" — call prompts/list for what this server serves"
+        },
+        "id": 4,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "send": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "method": "prompts/get",
+        "params": {}
+      }
+    },
+    {
+      "recv": {
+        "error": {
+          "code": -32602,
+          "message": "unknown prompt: \"\" — call prompts/list for what this server serves"
+        },
+        "id": 5,
+        "jsonrpc": "2.0"
+      }
+    }
+  ],
+  "what": "`prompts/list` and `prompts/get`, full text"
+}

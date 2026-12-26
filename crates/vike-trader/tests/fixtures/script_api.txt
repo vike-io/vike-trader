@@ -1,0 +1,100 @@
+hooks you define (each optional)
+  fn on_start()                 nothing  once, before the first bar. A hook the script does not define is skipped entirely, never attempted. It reads; it places no order.
+  fn on_bar()                   nothing  once per bar — where an indicator call has to live, because a conditionally-called indicator silently skips the bars it was not called on. It reads and computes; it places no order: orders go through fn on_bar(strategy).
+  fn on_tick()                  nothing  on a live quote, at most once per 100 ms — a script works by candles AND by ticks. `price()` is the mark at that quote; call indicators from on_bar, not here. It places no order: on_tick(strategy) does.
+  fn on_feed_status(status)     nothing  on every change of the feed's health, live, on paper and in a tick backtest with data.feed_status: status is FeedStatus::Disconnected, FeedStatus::Stale or FeedStatus::Live, compared with ==. It places no order: on_feed_status(strategy, status) does.
+  fn on_trading_status(status)  nothing  at the start and on every change of the account's right to trade: status.state is TradingState::Active, TradingState::Reducing or TradingState::Halted, status.cause a TradingStatusCause (() while Active), compared with ==. It places no order: on_trading_status(strategy, status) does.
+  fn on_order_resized(order, asked, sent)  nothing  when an account rule of [risk] cut an order of the script before it left (the open-risk ceiling, the drawdown size cut): order is its id, asked the size asked, sent the size it went out with and fills at. It places no order.
+  fn on_stop()                  nothing  once, after the last bar.
+  fn on_bar(strategy)           nothing  once per bar, in place of on_bar(): the script places named orders through the strategy object below, a script's only door for an order (buy, sell, market and limit were removed and are refused at load). Every hook that takes strategy starts at the first bar, so a tick backtest, which calls no on_bar, refuses such a script.
+  fn inputs()                   array of strings  beside on_bar(strategy), read once before the run: the series the script reads with strategy.input(name) ("1d" is its own symbol's daily bars; VENUE:SYMBOL:INTERVAL another series). A backtest loads only these.
+  fn trades()                   array of strings  beside on_bar(strategy), read once: the symbols the script trades beside its own, ["ETHUSDT"], each reached with strategy.on(symbol).
+  fn after_fill(strategy)       nothing  beside on_bar(strategy): right after one of the script's own fills during a bar, with the reads after that fill.
+  fn defaults()                 map  beside on_bar(strategy), read once: #{ entries_max: 1 }, how many entries may add up; commission: #{ percent: 0.05 } and slippage: #{ percent: 0.05 } or #{ ticks: 2, tick_size: 0.5 } are the costs a backtest charges unless the run sets its commission or slippage param. The size an entry stating none takes is the strategy's size setting ([params.size] in the header), never a default here.
+  fn on_tick(strategy)          nothing  beside on_bar(strategy), in place of on_tick(): a live quote, at most once per 100 ms, from the first bar on; paper and live only (a bar backtest calls no on_tick, a tick backtest no on_bar).
+  fn on_feed_status(strategy, status)  nothing  beside on_bar(strategy), in place of on_feed_status(status): each change of the feed's health from the first bar on, its orders placed as on_bar's (if status != FeedStatus::Live { strategy.cancel_all(); } pulls the orders on the script's own symbol); paper and live only.
+  fn on_trading_status(strategy, status)  nothing  beside on_bar(strategy), in place of on_trading_status(status): each change of the account's right to trade from the first bar on, its orders placed as on_bar's (if status.state != TradingState::Active { strategy.cancel_all(); }); an order the status refuses is denied, never sent.
+  fn on_stop(strategy)          nothing  beside on_bar(strategy), in place of on_stop(): runs as the strategy stops; its verbs meet the gate (a stopped live mount may close, never open). on_start takes no strategy: there is no price yet.
+
+reads
+  close()           f64  the current bar's close.
+  open()            f64  the current bar's open.
+  high()            f64  the current bar's high.
+  low()             f64  the current bar's low.
+  volume()          f64  the current bar's volume.
+  position()        f64  signed position size — negative is short. This is how a script observes a fill; there is no fill callback.
+  price()           f64  the mark the engine is pricing against.
+  equity()          f64  account equity, for sizing off the book rather than off a constant.
+  index()           i64  the bar's ordinal — 0 on the first bar, for a warm-up guard that does not depend on an indicator returning NaN.
+  now()             i64  the bar's timestamp in epoch milliseconds.
+  feed_status()     FeedStatus  the last status of the feed's health the script heard (FeedStatus::Disconnected, FeedStatus::Stale or FeedStatus::Live), FeedStatus::Live before any: a hook may stay out of the market while it is not Live, if feed_status() != FeedStatus::Live { return; }.
+  trading_status()  TradingStatus  the mount-wide right to trade (every account the mount trades on, folded: what its orders are judged against), as the hook started: .state, .cause (() while Active), .route, .since; on one account, the value on_trading_status last heard (one event per account otherwise).
+
+knobs
+  percent_of_equity(percent)    TradeSize  a trade size, percent of the account's equity (10 is 10%) with the header's commission in it: strategy.entry(Long).size(percent_of_equity(10)). Worked out at the entry's price and floored to the lot; one under a lot is refused by name.
+  order_value(money)            TradeSize  a trade size, money in the account's currency worth that at the entry's price: strategy.entry(Long).size(order_value(500)). Floored to the lot; one under a lot is refused by name.
+  order_units(units)            TradeSize  a trade size in units (coins, shares, contracts, lots), sent as stated: .size(order_units(0.5)) is .size(0.5).
+  percent_risk(percent)         TradeSize  a trade size that loses percent of the equity if the entry's protective stop fills: the stop the first exit issued for the entry in the same hook states (strategy.exit(Long).stop(level)). With no stop, or one on the entry's side of its price, the entry is refused by name.
+  percent_risk_atr(percent, atr)  TradeSize  a trade size that loses percent of the equity on a move of one ATR (Wilder's, over atr of the script's own bars): percent_risk_atr(1, 14). Before the ATR has its bars the entry is refused by name.
+  param(name, default)          f64  a sweepable knob. Call it at the TOP LEVEL, not inside a hook: the top level runs exactly once, which is what bakes a swept value in. `vike-trader backtest params --script` lists what a script declares.
+
+the strategy object's order verbs, a script's only orders (buy, sell, market and limit were removed and are refused at load); a name is Long or Short (the side), Long.part(2), or one `names Guard;` declares
+  strategy.entry(name)          Entry  an entry under name, on its side (Long buys, Short sells, Long.part(2) is a second long), a market order unless .stop or .limit sets a level. It closes the opposite position first and counts against the header's entries_max; naming it again replaces it.
+  strategy.order(name)          Order  a plain order under name, on its side, exactly the size stated: neither an entry nor a close.
+  strategy.close(name)          Close  closes what the entry name opened, with a market order; nothing when none is held.
+  strategy.close_all()          Close  closes the whole position.
+  strategy.exit(name)           Exit  a stop, a target and a trail protecting what the entry name opened (or will open); naming it again moves them. strategy.exit() with no name is an error.
+  strategy.cancel(name)         nothing  cancels every order under name, an exit's legs included.
+  strategy.cancel_all()         nothing  cancels every order of the current symbol.
+  strategy.forecast(value, horizon_ms[, confidence])  nothing  publishes a forecast for the current symbol (a finite value over a positive horizon in ms, a confidence in [0, 1]); no order moves, a backtest keeps it with the run.
+  strategy.on(symbol)           Tactics  makes a symbol fn trades() declares current until the next on or the hook's end, its verbs and reads with it: strategy.on("ETHUSDT").entry(Long). "" is the run's own, where each hook starts. Live, the mount declares what fn trades() names and refuses an order on any other symbol.
+
+their options, chained onto the verb that made the order: strategy.exit(Long).percent_stop(1.0).percent_take(2.0)
+  .size(size)                   the same builder  on entry and order: the size instead of the strategy's size setting: order_units(0.5) (a bare number is units, sent as stated), percent_of_equity(5), order_value(500) (money in the account's currency), percent_risk(1) (the loss to the stop the entry's exit states in the same pass) or percent_risk_atr(1, 14) (the loss on one ATR of the rule's own bars). Worked out at the entry's price (the last price, a limit's or a stop's level) and floored to the lot; one under a lot is refused by name. On close and exit: at most this many units of what is held. strategy.size() is the size the run resolved (the size setting, else 10% of equity), for an order sized at a price of its own: strategy.order_units_for(strategy.size(), level).
+  .stop(level)                  the same builder  on entry and order: rest as a stop at level (with .limit too, a stop-limit). On exit: the stop-loss level.
+  .limit(level)                 the same builder  on entry and order: rest as a limit at level.
+  .chase()                      the same builder  on entry and order: rest pegged to the order's own side of the touch (the best bid for a buy, the best ask for a sell), following it as it moves; it states no level, so with stop, limit or iceberg the order is refused by name (a Denied order event).
+  .iceberg(visible)             the same builder  on entry and order, with limit: show only visible of the order's size. Without a limit, with a stop, or with a visible not above zero (a hidden order) the order is refused by name (a Denied order event).
+  .group(name)                  the same builder  on entry, order and exit: when one order of the group fills, the others are cancelled.
+  .label(text)                  the same builder  on entry, order and exit: the text the order is shown by instead of its name's (Long, Long 2). Display only: never compared.
+  Long.part(n)                  Name  the n-th name of a side (or of a declared name), labelled Long n: more entries of one side, a second exit of one lots.
+  .here()                       the same builder  on close: fill at this bar's close, not with the next market fill.
+  .from(name)                   the same builder  on exit: protect what the entry name opened, instead of the exit's own name.
+  .take(level)                  the same builder  on exit: the target, a limit at level.
+  .percent_stop(pct)            the same builder  on exit: a stop pct percent from the entry price, against the position.
+  .percent_take(pct)            the same builder  on exit: a target pct percent from the entry price, with the position.
+  .trail(#{ after_ticks, by_ticks })  the same builder  on exit: a trailing stop that cannot fire until the price is after_ticks ticks past the entry, then follows the best price by_ticks behind (with by_ticks 0, it exits at the first touch of that level).
+
+the strategy object's reads
+  strategy.position()           f64  the signed position, negative short.
+  strategy.position_of(symbol)  f64  the signed position of the run's own symbol or one fn trades() declares, whichever is current.
+  strategy.avg_entry_price()    f64  the average entry price of the open lots, oldest first out; NaN when none is open.
+  strategy.equity()             f64  account equity.
+  strategy.trading_status()     TradingStatus  the account's right to trade for the CURRENT symbol (strategy.on(symbol) moves it), as the hook started: .state, .cause (() while Active), .route, .since.
+  strategy.order_units_for(size, price)  f64 or TradeSize  the units size is at price, as the hook started: order_units_for(percent_of_equity(10), close()), order_value(500) the same way, with the header's commission in a percent and floored to the lot, 0.0 under one. percent_risk and percent_risk_atr have no stop or ATR here: the size itself comes back, never a number, and .size(..) takes it, so the entry sizes it at its own stop or ATR.
+  strategy.price()              f64  the last mark of the symbol.
+  strategy.price_of(symbol)     f64  the last mark of the run's own symbol or one fn trades() declares, whichever is current.
+  strategy.open_trades()        array of maps  the open lots, oldest first, each #{ name, side, qty, price, entry_timestamp }.
+  strategy.snap_stop(side, price)  f64  where a stop at price lands on the tick grid: a buy stop up, a sell stop down.
+  strategy.snap_limit(side, price)  f64  where a limit at price lands on the tick grid: a buy limit down, a sell limit up.
+  strategy.input(name)          Input  an input fn inputs() names, as of now: .close() and the reads below are its last closed bar's; () before one closes or for an undeclared name, never NaN.
+  strategy.input(name).open()   f64 or ()  the input's last closed bar's open (.high(), .low(), .close() and .volume() alike).
+  strategy.input(name).high()   f64 or ()  the input's last closed bar's high.
+  strategy.input(name).low()    f64 or ()  the input's last closed bar's low.
+  strategy.input(name).volume()  f64 or ()  the input's last closed bar's volume.
+  strategy.input(name).time()   i64 or ()  when the input's last closed bar opened, in epoch ms.
+  strategy.input(name).bars(n)  array of maps  the input's last n closed bars, oldest first, each #{ time, open, high, low, close, volume }; at most 682 (one array's limit): walk more with count() and bar(i).
+  strategy.input(name).since(ts)  array of maps  the input's closed bars opened at or after ts: on a bar, since(bar time) is the lower timeframe inside it; refused past 682 bars.
+  strategy.input(name).count()  i64  how many closed bars of the input the run holds: what bar(i) walks.
+  strategy.input(name).bar(i)   map or ()  the i-th closed bar, OLDEST FIRST (0 the oldest, -1 the newest), #{ time, open, high, low, close, volume }; () outside them. One map an answer, so any length walks.
+  strategy.closed_trades()      array of maps or ()  the run's closed trades in closing order, as its closed-trade ledger booked them; () where the broker keeps none (paper, live); refused past 315 (one array's limit): walk more with closed_count() and closed_trade(i).
+  strategy.closed_count()       i64 or ()  how many trades the run's ledger has closed; () where the broker keeps none.
+  strategy.closed_trade(i)      map or ()  the i-th closed trade, OLDEST FIRST (0 the first to close, -1 the last), with TradeClosedRow's fields; () outside them or where no ledger is kept.
+  strategy.closed_net()         f64 or ()  the net of the closed trades, added in closing order; () where the broker keeps no ledger.
+
+indicators — 3 callable spellings. `vike-trader indicators` prints their parameters, their defaults and why a registry name that is missing is missing.
+  sma, bollinger_mid, rsi
+
+rhai's own standard library is available on top of this (arithmetic, `abs`, `to_int`, `is_nan`, …) and is the LANGUAGE rather than this host's surface, so it is not listed here.
+`print`/`debug` are redirected to the log, never to stdout — the host's stdout is a protocol.
+`import` is REFUSED outright: a script may not read a file, and the settings tree is what it would be reading.
