@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc aa864ce7aca30349d2be7a3c96239e7af960050e6a7aea70a153fca83e1e93c9 # shrinks to frames = [Object {"channel": String("userFills"), "data": Object {"fills": Array [Object {"cloid": String("0x7c1b16802b304761acd81e033c1db5a9"), "oid": Number(0), "px": Number(-1), "sz": String("1"), "tid": Number(2)}, Object {"cloid": String("0x7c1b16802b304761acd81e033c1db5a9"), "oid": Number(0), "px": String("-1"), "sz": String("93116559145064540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"), "tid": Number(0)}]}}], spawn_ms = 0

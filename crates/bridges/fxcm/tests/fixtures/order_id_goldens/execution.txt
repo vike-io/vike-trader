@@ -1,0 +1,141 @@
+== a placement is accepted, routed and bound; its fill and the replay of it reach the order
+accept {"type":"OrderAccepted","order_client_id":"S000109lq6ie7tdnopzCL","venue_order_id":"917000101","timestamp":1001}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000101","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+fill {"type":"FillEvent","trade_id":"287000101","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+fill {"type":"OrderFilled","order_client_id":"S000109lq6ie7tdnopzCL","fill":{"trade_id":"287000101","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+replayed fill {"type":"FillEvent","trade_id":"287000101","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+replayed fill {"type":"OrderFilled","order_client_id":"S000109lq6ie7tdnopzCL","fill":{"trade_id":"287000101","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000101","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+
+== the venue cancels one routed order and rejects another: each ends its own order and unbinds it
+canceled {"type":"OrderCanceled","order_client_id":"deadbeef9","timestamp":8,"cause":"venue_words"}
+rejected {"type":"OrderCanceled","order_client_id":"fxt2fx0801","timestamp":8,"error":{"id":3667599388029910113,"params":[{"text":"removed at the venue"}]},"cause":"refused"}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000102","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000103","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+
+== an envelope of an order this process does not route publishes nothing
+fill (none)
+canceled (none)
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000199","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+
+== a closing fill books its rollover beside it
+closing fill {"type":"FillEvent","trade_id":"287000101-close-917000111","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+closing fill {"type":"OrderFilled","order_client_id":"C000009uwoofvyjgw8qCL","fill":{"trade_id":"287000101-close-917000111","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+closing fill {"type":"FundingEvent","venue":"fxcm","symbol":"EURUSD","position_side":"BOTH","funding_rate":0.0,"amount":-0.14,"mark_price":null,"timestamp":7,"currency":"USD"}
+
+== both legs of a close reach the one order and read as one
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000122","order_client_id":"E000009lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+first leg {"type":"FillEvent","trade_id":"287000121-close-917000121","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+first leg {"type":"OrderPartiallyFilled","order_client_id":"E000009lq6ie7tdnopzCL","fill":{"trade_id":"287000121-close-917000121","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+second leg {"type":"FillEvent","trade_id":"287000122-close-917000122","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+second leg {"type":"OrderFilled","order_client_id":"E000009lq6ie7tdnopzCL","fill":{"trade_id":"287000122-close-917000122","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+
+== a close that stopped short ends cancelled after the fill of its one sent leg
+leg {"type":"FillEvent","trade_id":"287000123-close-917000123","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+leg {"type":"OrderPartiallyFilled","order_client_id":"C000009uwoofvyjgw8qCL","fill":{"trade_id":"287000123-close-917000123","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+leg {"type":"OrderCanceled","order_client_id":"C000009uwoofvyjgw8qCL","timestamp":7,"error":{"id":15867060333834164481,"params":[{"text":"287000124"},{"uint":0}]},"cause":"node"}
+
+== a Close Limit the venue removed unfilled rests as the trade's take-profit, whose fill ends the order
+removed (none)
+rests (none)
+venue ["place 287000131 10000 1.0945"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000132","order_client_id":"E000009lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+take-profit fill {"type":"FillEvent","trade_id":"287000131-close-917000132","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":10000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+take-profit fill {"type":"OrderFilled","order_client_id":"E000009lq6ie7tdnopzCL","fill":{"trade_id":"287000131-close-917000132","order_client_id":"E000009lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":10000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+
+== a removed Close Limit whose limit cannot rest ends cancelled in both reasons
+removed (none)
+cannot rest {"type":"OrderCanceled","order_client_id":"E000009lq6ie7tdnopzCL","timestamp":8,"error":{"id":8350971433490877377,"params":[{"error":{"id":134224373901007666,"params":[{"int":10000},{"text":"917000133"},{"error":{"id":3667599388029910113,"params":[{"text":"removed at the venue"}]}}]}},{"error":{"id":15960334329267269525,"params":[{"text":"long"},{"text":"EUR/USD"},{"text":"sell"},{"text":"take-profit limit"},{"int":10000}]}}]},"cause":"node"}
+
+== a stop over three trades: a leg's fill, the venue's removal of a leg, then the core's cancel
+leg fills {"type":"FillEvent","trade_id":"287000141-close-917000141","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+leg fills {"type":"OrderPartiallyFilled","order_client_id":"S000109lq6ie7tdnopzCL","fill":{"trade_id":"287000141-close-917000141","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+leg removed {"type":"OrderModified","order_client_id":"S000109lq6ie7tdnopzCL","venue_order_id":null,"new_qty":2000.0,"new_price":null,"timestamp":8}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000142","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+cancel {"type":"OrderCanceled","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":0,"cause":"acked"}
+no leg left true; venue ["delete 917000143"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000143","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+
+== a cancel the venue refuses for one leg of two: the cover that remains, then the refusal
+cancel {"type":"OrderModified","order_client_id":"deadbeef9","venue_order_id":null,"new_qty":1000.0,"new_price":null,"timestamp":"<now>"}
+cancel {"type":"OrderCancelRejected","order_client_id":"deadbeef9","timestamp":0,"error":{"id":1720825857707015211,"params":[{"uint":1},{"uint":2},{"text":"order 917000145 on trade 287000145 (FXCM native error -6: ORA-refused)"}]}}
+no leg left false; venue ["delete 917000144", "delete 917000145"]
+
+== a modify of an exit's rate moves every leg; one leg refused is said
+modify {"type":"OrderModified","order_client_id":"C000009uwoofvyjgw8qCL","venue_order_id":null,"new_qty":null,"new_price":1.12,"timestamp":"<now>"}
+venue ["edit 917000146 1.12", "edit 917000147 1.12"]
+modify {"type":"OrderModifyRejected","order_client_id":"C000009uwoofvyjgw8qCL","timestamp":"<now>","error":{"id":7878247585235951175,"params":[{"error":{"id":8870769853242167077,"params":[{"text":"take-profit limit"},{"text":"287000147"},{"error":{"id":14513012758896687003,"params":[{"int":-6},{"text":"ORA-20115: refused"}]}}]}}]}}
+venue ["edit 917000146 1.12", "edit 917000147 1.12", "edit 917000146 1.085"]
+
+== a partial close cuts two exits of the trade: one OrderModified each, in order client id order
+partial close {"type":"FillEvent","trade_id":"287000181-close-917000183","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+partial close {"type":"OrderFilled","order_client_id":"C000009uwoofvyjgw8qCL","fill":{"trade_id":"287000181-close-917000183","order_client_id":"C000009uwoofvyjgw8qCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+partial close {"type":"OrderModified","order_client_id":"deadbeef10","venue_order_id":null,"new_qty":1000.0,"new_price":null,"timestamp":7}
+partial close {"type":"OrderModified","order_client_id":"deadbeef9","venue_order_id":null,"new_qty":1000.0,"new_price":null,"timestamp":7}
+
+== a placement refused, by the venue and before the send
+venue refused {"type":"OrderRejected","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":3,"error":{"id":14513012758896687003,"params":[{"int":-6},{"text":"ORA-20115"}]}}
+not sent {"type":"OrderRejected","order_client_id":"deadbeef9","timestamp":4,"error":{"id":3854574456459994693,"params":[{"text":"no such instrument"}]}}
+
+== a cancel of a resting order: no row, unbuilt, cancelled, already gone, unknown, refused
+held nowhere {"type":"OrderCancelRejected","order_client_id":"C000009uwoofvyjgw8qCL","timestamp":0,"error":{"id":9470969678415007972,"params":[{"text":"C000009uwoofvyjgw8qCL"}]}}
+held nowhere {"type":"OrderCancelRejected","order_client_id":"fxt2fx0801","timestamp":0,"error":{"id":11705919136785094358,"params":[{"text":"fxt2fx0801"},{"text":"the session names no account"}]}}
+cancel {"type":"OrderCanceled","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":0,"cause":"acked"}
+venue ["delete 917000151 7 1"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000151","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+cancel {"type":"OrderCancelRejected","order_client_id":"E000009lq6ie7tdnopzCL","timestamp":0,"error":{"id":1774680768935514057}}
+venue ["delete 917000152 7 1"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000152","order_client_id":"E000009lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+cancel {"type":"OrderCancelRejected","order_client_id":"deadbeef9","timestamp":0,"error":{"id":12103077752452995696,"params":[{"text":"FXCM native error -8: sent, no answer"}]}}
+venue ["delete 917000153 7 1"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000153","order_client_id":"deadbeef9","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+cancel {"type":"OrderCancelRejected","order_client_id":"deadbeef10","timestamp":0,"error":{"id":14513012758896687003,"params":[{"int":-6},{"text":"ORA-20103: order not found"}]}}
+venue ["delete 917000154 7 1"]
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000154","order_client_id":"deadbeef10","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+
+== a modify of a resting order: a size change, no row, accepted, refused
+size {"type":"OrderModifyRejected","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":9,"error":{"id":369192774614386260,"params":[{"float":2000.0},{"float":1000.0}]}}
+no row {"type":"OrderModifyRejected","order_client_id":"fxt2fx0801","timestamp":9,"error":{"id":11705919136785094358,"params":[{"text":"fxt2fx0801"},{"text":"the session names no account"}]}}
+accepted {"type":"OrderModified","order_client_id":"E000009lq6ie7tdnopzCL","venue_order_id":"917000161","new_qty":null,"new_price":1.08,"timestamp":9}
+refused {"type":"OrderModifyRejected","order_client_id":"deadbeef10","timestamp":9,"error":{"id":14513012758896687003,"params":[{"int":-6},{"text":"ORA-20115: Stop/Limit price did not pass validation"}]}}
+
+== a confirm finds the lost placement: the accept, the route, then its fill
+looked up ["R-1"]
+confirm {"type":"OrderAccepted","order_client_id":"S000109lq6ie7tdnopzCL","venue_order_id":"917000171","timestamp":42}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000171","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+fill {"type":"FillEvent","trade_id":"287000171","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+fill {"type":"OrderFilled","order_client_id":"S000109lq6ie7tdnopzCL","fill":{"trade_id":"287000171","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+
+== a confirm whose lookup names another order's venue id, and one never left unknown, say nothing
+collision (none)
+never unknown (none)
+
+== a restart's re-teaching: bound for the listing, routed, rebuilt where it can be
+taught 3 of 5
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000191","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000192","order_client_id":"E000009lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000193","order_client_id":"fxt2fx0801","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+listed {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+S000109lq6ie7tdnopzCL: no resting order for S000109lq6ie7tdnopzCL: this bridge holds none under that id (never placed here, or already ended: filled, cancelled, or removed by the venue, as the other exit of a trade is when one of its exits fills)
+E000009lq6ie7tdnopzCL: no resting order for E000009lq6ie7tdnopzCL: this bridge holds none under that id (never placed here, or already ended: filled, cancelled, or removed by the venue, as the other exit of a trade is when one of its exits fills)
+fxt2fx0801: fxcm: fxt2fx0801 was placed before the gatewayhub restarted and may still rest at the venue, but what reaching it needs could not be rebuilt (`USDZAR` is not in the venue's Offers table); this bridge cannot cancel or modify it: do it by hand in the FXCM platform
+deadbeef9: no resting order for deadbeef9: this bridge holds none under that id (never placed here, or already ended: filled, cancelled, or removed by the venue, as the other exit of a trade is when one of its exits fills)
+cancel {"type":"OrderCanceled","order_client_id":"E000009lq6ie7tdnopzCL","timestamp":0,"cause":"acked"}
+venue ["delete 917000192 7 1"]
+cancel {"type":"OrderCancelRejected","order_client_id":"fxt2fx0801","timestamp":0,"error":{"id":11705919136785094358,"params":[{"text":"fxt2fx0801"},{"text":"`USDZAR` is not in the venue's Offers table"}]}}
+venue []
+the stop fires {"type":"FillEvent","trade_id":"287000191-close-917000191","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"}
+the stop fires {"type":"OrderFilled","order_client_id":"S000109lq6ie7tdnopzCL","fill":{"trade_id":"287000191-close-917000191","order_client_id":"S000109lq6ie7tdnopzCL","venue":"fxcm","symbol":"EURUSD","side":-1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"liquidity_side":"","timestamp":7,"mark_price":null,"position_side":"BOTH"},"timestamp":7}
+the venue removes the entry {"type":"OrderCanceled","order_client_id":"fxt2fx0801","timestamp":8,"cause":"venue_words"}
+
+== a dead session refuses every command in the login's words
+spell Stop
+refused {"type":"OrderSubmitted","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":7}
+refused {"type":"OrderRejected","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":7,"error":{"id":7566703387027939838,"params":[{"text":"FXCM login failed"}]}}
+refused {"type":"OrderCanceled","order_client_id":"S000109lq6ie7tdnopzCL","timestamp":0,"cause":"acked"}
+refused {"type":"OrderCancelRejected","order_client_id":"fxt2fx0801","timestamp":0,"error":{"id":952851420586982910,"params":[{"text":"FXCM login failed"}]}}
+refused {"type":"OrderModifyRejected","order_client_id":"deadbeef9","timestamp":"<now>","error":{"id":7566703387027939838,"params":[{"text":"FXCM login failed"}]}}
+
+== a modify that waited too long is answered unsent
+handed back false
+stale {"type":"OrderModifyRejected","order_client_id":"E000009lq6ie7tdnopzCL","timestamp":"<now>","error":{"id":8352351807747918755,"params":[{"float":"<wait>"},{"uint":5}]}}

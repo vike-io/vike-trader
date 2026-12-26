@@ -1,0 +1,80 @@
+{
+  "argv": [
+    "--profile",
+    "offline",
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "tools_list.offline",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {}
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "tools": [
+            {
+              "annotations": {
+                "idempotentHint": true,
+                "openWorldHint": false,
+                "readOnlyHint": true,
+                "title": "Show backtest settings"
+              },
+              "description": "What a backtest profile TOML may say, read from the published profile schema this build's backtest daemon parses (the release's profile.json). With no argument: every table, \"\" the top level, with its key names. With `table`: each of its keys in full — type, required, default, the words it takes and what it means. Write run_backtest's, run_sweep's and run_walk_forward's `profile` from it. Offline — no server.",
+              "inputSchema": {
+                "properties": {
+                  "table": {
+                    "description": "one table in full, by the name the table list gives (account, data.series, \"\" for the top level): each key's type, whether it is required, its default, the words it takes and what it means. Omitted: every table with its key names",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "name": "profile_template",
+              "title": "Show backtest settings"
+            },
+            {
+              "annotations": {
+                "idempotentHint": true,
+                "openWorldHint": false,
+                "readOnlyHint": true,
+                "title": "Explain an order ID"
+              },
+              "description": "Say what an order client id means: who placed it (G GUI, C CLI, T Telegram, M this server, S a strategy, E the engine), the strategy and account codes, whether it opens or closes and which way, its group and role (entry, stop, take-profit) and its replacement number, as JSON with one plain-words line (`words`). Works with no node; with --node and this box's device key on the node's access list (role reader or higher), outside --profile offline, it adds the names the node gives: the account's label, the strategy behind the code, and the group's other orders resting now. `node` says where the names came from: read, unreachable (`node_error` says why, and the names are null), none (no --node) or offline (this profile reads no node). `form` is v2, v1 (an id minted before these codes) or other (a venue's own id, a foreign order's, one typed by hand). Labels decide nothing. Read-only.",
+              "inputSchema": {
+                "properties": {
+                  "order_client_id": {
+                    "description": "the id to read, as an order, a fill or a preview shows it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "order_client_id"
+                ],
+                "type": "object"
+              },
+              "name": "decode_order_id",
+              "title": "Explain an order ID"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "what": "`tools/list` under one scope, whole: names, order, schemas, annotations"
+}
