@@ -1,0 +1,40 @@
+[package]
+name = "vike-relay"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "The PC's half of the research cloud's door (row 11.3): `vike-relay` listens on this computer's hub ports and carries each connection's bytes over a WebSocket to the door's `/v1/tunnel/<hub>`, so vike-trader, the desktop and vike-mcp dial a hub as they always do; it also registers this PC's device key through the browser (RFC 8628's device flow). It never holds the device key: the hub handshake inside the tunnel is the PC's own, signed by the program that dials. The door (`vike-accesshub`) serves the other half and shares this crate's pump."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `domain` (20): one hop over
+# the leaf band it names (`vike-hub-protocol`, `vike-buildinfo`, 15), and below the door (`vike-accesshub`, 65), the one
+# crate that takes a normal edge to it. `vike-trader` (35) may NOT: it is transport-free, so it spawns this program
+# beside itself and links none of it.
+[package.metadata.vike]
+layer = 20
+
+[dependencies]
+# The PC wire the door speaks: a door's address (`device::door_base`), the tunnel's paths and the device flow's JSON.
+vike-hub-protocol = { path = "../vike-hub-protocol" }
+# The one network layer (decision 0299): the bounded WebSocket dial (`websocket`) and the HTTPS agent of the device
+# flow's three POSTs. No second stack.
+vike-transport = { path = "../vike-transport", features = ["websocket"] }
+# The agent type those POSTs go through (`vike_transport::http::agent_no_redirect` builds it): the shared stack itself.
+ureq = { workspace = true }
+# `--version`'s build identity, the line every shipped binary prints (`scripts/assert_release_identity.sh`).
+vike-buildinfo = { path = "../vike-buildinfo" }
+# `cli` (the one command-line reader over clap, decision 0155), `hex`.
+vike-utility = { path = "../vike-utility", features = ["cli"] }
+clap = { workspace = true }
+# The WebSocket a tunnel is, on both ends (the door takes `pump` too): the package `websocket` above already links.
+tungstenite = { workspace = true }
+serde_json = { workspace = true } # the device flow's bodies and the relay's record
+
+[dev-dependencies]
+tempfile = { workspace = true }
+# `attach::relay`'s argument lists: what `vike-trader connect` spawns, held to what this program's parser takes. A dev
+# edge, which may point up the ladder.
+vike-client = { path = "../vike-client" }
+
+[lints]
+workspace = true

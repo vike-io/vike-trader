@@ -1,0 +1,513 @@
+{
+  "argv": [
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "tools.authoring_no_server",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": {
+              "<lines>": [
+                "let fast = param(\"fast\", 10);",
+                "let slow = param(\"slow\", 20.5);",
+                "fn on_bar() { }",
+                ""
+              ]
+            }
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": "fn on_bar( {"
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": "let x = no_such_function();"
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "validate_strategy requires a `script` string argument",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": 7
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "validate_strategy requires a `script` string argument",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": {
+              "<lines>": [
+                "//! x",
+                ""
+              ]
+            },
+            "strategy": "trend/x.rs"
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": {
+              "<lines>": [
+                "let fast = param(\"fast\", 10);",
+                "let slow = param(\"slow\", 20.5);",
+                "fn on_bar() { }",
+                ""
+              ]
+            }
+          },
+          "name": "discover_params"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 8,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": "fn on_bar() { }"
+          },
+          "name": "discover_params"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 8,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 9,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": "fn on_bar( {"
+          },
+          "name": "discover_params"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 9,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 10,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "discover_params"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 10,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "discover_params requires a `script` string argument",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "list_templates"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 11,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 12,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "name": "list_indicators"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 12,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 13,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "name": "sma"
+          },
+          "name": "list_indicators"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 13,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 14,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "name": "no_such_indicator"
+          },
+          "name": "list_indicators"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 14,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 15,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "name": "   "
+          },
+          "name": "list_indicators"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 15,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 16,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "category": "no_such_category"
+          },
+          "name": "list_indicators"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 16,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 17,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "script": {
+              "<lines>": [
+                "let fast = param(\"fast\", 10);",
+                "let slow = param(\"slow\", 20.5);",
+                "fn on_bar() { }",
+                ""
+              ]
+            },
+            "strategy": "trend/x.rhai"
+          },
+          "name": "validate_strategy"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 17,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    }
+  ],
+  "what": "the authoring tools with no backtesthub: a refusal, never an answer"
+}

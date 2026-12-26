@@ -1,0 +1,855 @@
+//! COLD: the strategy hooks off the backtest path: a declared core's tick (`drive_declared_tick`,
+//! `step_declared_on_tick`), a mount's start and stop (`drive_strategy_lifecycle`), the status tell past its one
+//! test (`tell_status_now`, the standing and the queued tells, the copies and the queue they keep), the reference
+//! quote of a leg on another venue, and the live-only lanes: an L2 book (`drive_book_tick`), a feed status, a
+//! flow-toxicity reading, an underlying mark, an operator's re-tune, a sandboxed mount's reply. The role's root
+//! page, the hook lanes' shared step: `crates/vike-core/src/runtime/strategy_drive/hooks.rs`; the tick lane a
+//! usual run steps: `crates/vike-core/src/runtime/hot/hooks.rs`.
+
+use super::*;
+use crate::runtime::strategy_drive::subscriptions::Audience;
+use vike_errors::List;
+
+impl<C: ExecutionClient> CoreThread<C> {
+    /// [`Self::drive_strategy_tick`] for an L2 book, the book lent by its `Arc` to the row's hearers meanwhile
+    /// ([`LiveBroker::lending_l2_book`]: a hearer that keeps it, a sandboxed mount, copies no level). Once per book, and
+    /// only when the row has a hearer. Out of line and called as the book arm called the drive: a lend around the drive
+    /// inside `dispatch` moved its registers (+2 instructions a message-door quote, F0 2026-12-17), and a lend inside
+    /// each hearer's call cost every hearer two atomics (+170 ns a book at 20 hearers, latency A/B 2026-12-17).
+    ///
+    /// How often: never on a history core (it folds no book); live, once per L2 book message of a pair with a tick row.
+    #[inline(never)]
+    pub(crate) fn drive_book_tick(
+        &mut self,
+        row: usize,
+        bid: f64,
+        ask: f64,
+        now: i64,
+        book: &std::sync::Arc<vike_marketdata::L2Book>,
+    ) {
+        let drive = |core: &mut Self| {
+            let lane = crate::emulator::BookTick;
+            core.drive_strategy_tick::<false, _>(row, bid, ask, now, lane, |s, ctx| {
+                s.on_l2_book(ctx, book)
+            })
+        };
+        if self.hot.tick_rows[row].audience.is_empty() {
+            drive(self)
+        } else {
+            LiveBroker::lending_l2_book(book, || drive(self))
+        }
+    }
+
+    /// [`Self::drive_strategy_tick`]'s hearers on a core where some mount declared a leg: the same loop, each slot's
+    /// own declaration picking its step's copy ([`Self::step_declared_on_tick`]). Cold: out of every single-symbol
+    /// core's tick.
+    ///
+    /// How often: once per quote, trade print and book top on a core where some mount declared a leg
+    /// (`RARE_MOUNT_MULTI`); never on any other core.
+    #[cold]
+    #[inline(never)]
+    pub(in crate::runtime) fn drive_declared_tick(
+        &mut self,
+        row: usize,
+        price: f64,
+        now: i64,
+        dispatch: &mut impl FnMut(
+            &mut Box<dyn for<'a> Strategy<LiveBroker<'a>> + Send>,
+            &mut LiveBroker,
+        ),
+    ) {
+        let mut k = 0;
+        while let Some(&index) = self.hot.tick_rows[row].audience.get(k) {
+            k += 1;
+            if self.hot.mounts[index].is_some() {
+                self.step_declared_on_tick(index, row, k - 1, price, now, dispatch);
+            }
+        }
+    }
+
+    /// [`Self::drive_strategy_tick`] by the pair's TEXT, for the white-box suites that drive the lane directly: the
+    /// names typed, the row found and the price written as a quote's arm does both.
+    ///
+    /// How often: never outside the white-box tests (`#[cfg(test)]`).
+    #[cfg(test)]
+    pub(crate) fn drive_strategy_tick_named(
+        &mut self,
+        venue: &str,
+        symbol: &str,
+        bid: f64,
+        ask: f64,
+        now: i64,
+        dispatch: impl FnMut(&mut Box<dyn for<'a> Strategy<LiveBroker<'a>> + Send>, &mut LiveBroker),
+    ) {
+        let venue = vike_model::Venue::from_word(venue).expect("a venue word");
+        let row =
+            self.tick_row(self.hot.tick_row_last, venue, vike_marketdata::Symbol::from(symbol));
+        self.write_tick_price(row, vike_execution::price_board::TickPrice::Quote { bid, ask }, now);
+        self.drive_strategy_tick::<false, _>(
+            row,
+            bid,
+            ask,
+            now,
+            crate::emulator::QuoteTick,
+            dispatch,
+        );
+    }
+
+    /// [`Self::step_mount_on_tick`] on a core where some mount declared a leg (`drive_declared_tick`): the slot's own
+    /// declaration picks its copy. Cold: out of every single-symbol core's tick.
+    ///
+    /// How often: once per hearer per tick on a core where some mount declared a leg; never on any other core.
+    #[cold]
+    #[inline(never)]
+    fn step_declared_on_tick(
+        &mut self,
+        slot: usize,
+        row: usize,
+        hearer: usize,
+        price: f64,
+        now: i64,
+        dispatch: &mut impl FnMut(
+            &mut Box<dyn for<'a> Strategy<LiveBroker<'a>> + Send>,
+            &mut LiveBroker,
+        ),
+    ) {
+        if self.hot.mount_symbols[slot].is_empty() {
+            self.step_mount_on_tick_as::<false>(slot, row, hearer, price, now, dispatch);
+        } else {
+            self.step_mount_on_tick_as::<true>(slot, row, hearer, price, now, dispatch);
+        }
+    }
+
+    /// Mount `slot`'s strategy hears `on_stop` (`start: false`) or `on_start` (`start: true`) over its own broker, its
+    /// orders drained as any hook's: the not-active policy's `stop`, which marked the mount stopped first (so its
+    /// opening orders are refused at the drain, its covered reduce-only exits pass), and the operator's resume, which
+    /// cleared the mark first (`mount_policy.rs`), at `now` (a lazy start's, the first hook's own instant). Cold.
+    ///
+    /// How often: once per mount's lazy start, per stop its not-active policy makes and per operator's resume.
+    pub(crate) fn drive_strategy_lifecycle(&mut self, slot: usize, start: bool, now: i64) {
+        if self.hot.mounts[slot].is_none() {
+            return;
+        }
+        self.step_mount_hook_any(slot, None, now, |_, mount, ctx| {
+            if start {
+                mount.strategy.on_start(ctx);
+            } else {
+                mount.strategy.on_stop(ctx);
+            }
+        });
+    }
+
+    /// Dispatch a feed-health status CHANGE to EVERY strategy mounted on `(venue, symbol)` — the
+    /// occasional control-event twin of [`Self::drive_strategy_tick`]. The producer fires a
+    /// [`Ingest::StreamStatus`] only on a `StreamStatus` transition (feed up↔down), so this path
+    /// is NOT per-market-message: the p99<10µs event fold is untouched (a status change touches no
+    /// OMS fold — only the mounted strategy's `on_feed_status` hook + any orders it buffers,
+    /// drained through the one live path). No mark is set (a status change carries no price); the
+    /// broker's `price` is the standing mark if one exists, else 0.0. NOT warmup-gated — a
+    /// disconnect is a safety signal a strategy must always hear (mirroring `on_fill`, which is
+    /// likewise unconditional). Phase D: iterates ALL mounts on the pair, so e.g. a 1m and a 5m
+    /// mount on the same symbol both hear the same feed-death signal. No-op when nothing is mounted
+    /// on the pair. The pair arrives typed and is matched typed ([`Self::mount_hears`] with [`Audience::OwnPair`]).
+    ///
+    /// How often: never on a history core; live, once per feed status change (`Ingest::StreamStatus`).
+    pub(crate) fn drive_strategy_feed_status(
+        &mut self,
+        venue: vike_model::Venue,
+        symbol: vike_marketdata::Symbol,
+        status: FeedStatus,
+    ) {
+        let key = vike_model::InstrumentKey { venue, symbol };
+        let idxs: Vec<usize> = (0..self.hot.mounts.len())
+            .filter(|&i| self.mount_hears(i, key, Audience::OwnPair))
+            .collect();
+        if idxs.is_empty() {
+            return;
+        }
+        let now = self.core_clock();
+        for index in idxs {
+            // This lane dispatches the MOUNT's own pair, so the declared legs get their own rows,
+            // which matters because a feed death is precisely when a two-leg strategy wants to know
+            // what inventory it is holding on the OTHER leg.
+            self.step_mount_hook(index, None, now, |_, mount, ctx| {
+                mount.strategy.on_feed_status(ctx, status);
+            });
+        }
+    }
+
+    /// Whether mount `slot`'s strategy hears a quote, a trade or a book (`vike_model::StrategyHears::TICKS`): one deaf
+    /// to them is in the tick table only to be started and told (`rebuild_tick_audience`). Cold: a tick step asks it
+    /// only past a start or a status tell.
+    ///
+    /// How often: once per tick step past a start or a status tell (`RARE_STATUS_TELL`); never on a step that is told
+    /// nothing.
+    #[cold]
+    #[inline(never)]
+    pub(in crate::runtime) fn mount_hears_ticks(&self, slot: usize) -> bool {
+        self.hot
+            .mounts
+            .get(slot)
+            .and_then(Option::as_ref)
+            .is_some_and(|m| m.strategy.hears().any(vike_model::StrategyHears::TICKS))
+    }
+
+    /// [`Self::tell_status_if_due`]'s cold half: the policy for the changes noted, then the tell.
+    ///
+    /// How often: once per status tell owed (`RARE_STATUS_TELL`): a mount's start, a status that moved, a resume.
+    #[cold]
+    #[inline(never)]
+    pub(in crate::runtime) fn tell_status_now(&mut self, now: i64) {
+        if self.rare & RARE_MOUNT_POLICY_DUE != 0 {
+            if self.hot.config.replay_core {
+                self.drop_mount_policy_due();
+            } else {
+                self.run_mount_policies();
+            }
+        }
+        self.tell_statuses(now);
+    }
+
+    /// **Tell every mount the trading status of each route it trades on** (decision 0305,
+    /// `Strategy::on_trading_status`): a mount never told hears every route's CURRENT status (right after its
+    /// `on_start`, before its first data hook; a mount not started yet is skipped and told then), and a told one hears each
+    /// route whose status changed (by value, `since_ms` included), once, in mount order; its own route first,
+    /// then each distinct account a declared leg trades on (decision 0293). EVERY change since its last tell is told, in
+    /// the order the cache took them ([`CoreCold::status_queue`], `queue_status_changes`), not only the status standing
+    /// now: a halt and its resume between two hooks are both heard, as the simulator tells each point (the owner's В4,
+    /// 2026-12-01), the read inside each hook answering the status that hook is told. NOT warmup-gated: a safety signal,
+    /// as `on_feed_status`. The copy each mount's hooks READ ([`CoreCold::mount_trading`]) is taken here, so
+    /// a hook never reads a status it was not told. Orders the hook buffers drain through the one live path
+    /// (`drain_broker`), so one the status refuses is `Denied`, never silent. A slot emptied (an unmount, a
+    /// hook's panic) is skipped and its record dropped; a slot its not-active policy stopped is skipped and its record
+    /// KEPT, so after `Command::ResumeMount` it hears what moved meanwhile. Run when `status_tell_pending` (set by
+    /// every `refresh_status` and a resume): before the next hook or order event of any mount, the first included
+    /// ([`Self::tell_status_if_due`]), and at the drain-loop boundary, each AFTER the not-active policy answered the
+    /// same change (`run_mount_policies`), as the simulator tells it, and each after the core read its clock; cold,
+    /// `O(mounts + legs)`, only when a status moved. Nothing is journaled: the replay core runs no strategy.
+    ///
+    /// How often: once per drain-loop boundary with a status tell owed (`RARE_STATUS_TELL`), in a backtest and live;
+    /// never on a boundary that owes none.
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn drive_strategy_trading_status(&mut self) {
+        self.tell_statuses(self.core_clock());
+    }
+
+    /// [`Self::tell_statuses`] with no change queued: each slot hears what stands now, slot by slot.
+    ///
+    /// How often: once per status tell with no change queued (a start, a resume, a mount change).
+    pub(in crate::runtime) fn tell_standing_statuses(&mut self, now: i64) {
+        self.rare &= !RARE_STATUS_TELL;
+        let count = self.hot.mounts.len();
+        // the copies below move: every mount broker takes its slot's again (`CoreHot::mount_trading_gen`)
+        self.hot.mount_trading_gen = self.hot.mount_trading_gen.wrapping_add(1);
+        self.cold.mount_trading.truncate(count);
+        self.cold.mount_told.truncate(count);
+        // A hook that buffered nothing leaves nothing to publish: the drain marks the core dirty whatever it
+        // drained, and the start tell must not publish an unchanged snapshot (a status change dirtied it already).
+        let (dirty_before, mut buffered) = (self.hot.dirty, false);
+        for slot in 0..count {
+            let current = self.mount_trading_of(slot);
+            // a stopped mount keeps the copy it was last told: after its resume it reads nothing it has not heard
+            let stopped = self.mount_is_stopped(slot);
+            match self.cold.mount_trading.get_mut(slot) {
+                Some(_) if stopped => {}
+                Some(held) => *held = current.clone(),
+                None => self.cold.mount_trading.push(current.clone()),
+            }
+            if self.cold.mount_told.len() <= slot {
+                self.cold.mount_told.push(Vec::new());
+            }
+            if self.hot.mounts[slot].is_none() {
+                self.cold.mount_told[slot] = Vec::new();
+                continue;
+            }
+            // stopped: told nothing until its resume; not started: told right after its lazy `on_start`, at its first
+            // hook (`start_mount` leaves the tell due). Either keeps its record, so it hears every route afresh.
+            if stopped || self.hot.mount_policy.get(slot).is_some_and(|p| !p.started) {
+                continue;
+            }
+            let told = std::mem::take(&mut self.cold.mount_told[slot]);
+            let mut heard = Vec::new();
+            for status in current.routes() {
+                // the load-bearing re-check: a hook's panic or its stop may have emptied the slot
+                if !told.contains(&status) && self.hot.mounts[slot].is_some() {
+                    // `_any`: the slot's stop was asked above, and a tell never re-enters itself
+                    self.step_mount_hook_any(slot, None, now, |_, mount, ctx| {
+                        mount.strategy.on_trading_status(ctx, &status);
+                        if ctx.buffers_anything() {
+                            buffered = true;
+                        } else {
+                            // a tell that placed nothing decides nothing: its drain must not move the input
+                            // hold's judged instant (`input_hold`) to the tell's clock
+                            ctx.inputs = None;
+                        }
+                    });
+                }
+                heard.push(status);
+            }
+            self.cold.mount_told[slot] = heard;
+        }
+        if !buffered {
+            self.hot.dirty = dirty_before;
+        }
+    }
+
+    /// [`Self::tell_statuses`] with a change queued (the owner's В4, 2026-12-01): every status a slot has not heard,
+    /// numbered by the refresh that took it, told change by change and mount by mount within one, as the simulator
+    /// tells each point to every mount, the read inside each hook answering the status that hook is told. A first tell
+    /// begins at the copy the start took (`take_trading_copy`). Cold: only after a status changed.
+    ///
+    /// How often: once per status tell after a status changed (`CoreCold::status_queued`).
+    #[cold]
+    #[inline(never)]
+    pub(in crate::runtime) fn tell_queued_statuses(&mut self, now: i64) {
+        self.rare &= !RARE_STATUS_TELL;
+        self.cold.status_queued = false;
+        let count = self.hot.mounts.len();
+        // the copies below move: every mount broker takes its slot's again (`CoreHot::mount_trading_gen`)
+        self.hot.mount_trading_gen = self.hot.mount_trading_gen.wrapping_add(1);
+        self.cold.mount_trading.truncate(count);
+        self.cold.mount_told.truncate(count);
+        // as `tell_statuses`: a tell whose hooks buffered nothing publishes nothing
+        let (dirty_before, mut buffered) = (self.hot.dirty, false);
+        self.cold.status_queue.truncate(count);
+        // Each slot told now (the routes it was told so far), then every status a slot has not heard, numbered by the
+        // refresh that took it: the tells go change by change, and mount by mount within one, as the simulator tells
+        // each point to every mount (the owner's В4, 2026-12-01).
+        let mut slots: Vec<Option<Vec<vike_model::TradingStatus>>> = vec![None; count];
+        let mut steps: Vec<(u64, usize, crate::runtime::broker::state::MountTradingStatus)> =
+            Vec::new();
+        for slot in 0..count {
+            let current = self.mount_trading_of(slot);
+            // what the cache took since the slot's last tell, in order (`queue_status_changes`); a slot not told now
+            // drops it, a stopped one hearing what moved by value after its resume
+            let queued =
+                self.cold.status_queue.get_mut(slot).map(std::mem::take).unwrap_or_default();
+            if self.cold.mount_told.len() <= slot {
+                self.cold.mount_told.push(Vec::new());
+            }
+            // the copy the slot was last told, or took at its start (`take_trading_copy`): its first tell begins there
+            let held = self.cold.mount_trading.get(slot).cloned();
+            // a stopped mount keeps the copy it was last told: after its resume it reads nothing it has not heard
+            let stopped = self.mount_is_stopped(slot);
+            match self.cold.mount_trading.get_mut(slot) {
+                Some(_) if stopped => {}
+                Some(held) => *held = current.clone(),
+                None => self.cold.mount_trading.push(current.clone()),
+            }
+            if self.hot.mounts[slot].is_none() {
+                self.cold.mount_told[slot] = Vec::new();
+                continue;
+            }
+            // stopped: told nothing until its resume; not started: told right after its lazy `on_start`, at its first
+            // hook (`start_mount` leaves the tell due). Either keeps its record, so it hears every route afresh.
+            if stopped || self.hot.mount_policy.get(slot).is_some_and(|p| !p.started) {
+                continue;
+            }
+            let told = std::mem::take(&mut self.cold.mount_told[slot]);
+            // its statuses not heard, in order, the current one last; a first tell begins at the copy the start took
+            let mut own = Vec::with_capacity(queued.len() + 2);
+            if told.is_empty()
+                && let Some(held) = held
+            {
+                own.push((0, held));
+            }
+            own.extend(queued);
+            if own.last().is_none_or(|(_, last)| !same_told(last, &current)) {
+                own.push((u64::MAX, current));
+            }
+            steps.extend(own.into_iter().map(|(seq, step)| (seq, slot, step)));
+            slots[slot] = Some(told);
+        }
+        steps.sort_by_key(|&(seq, slot, _)| (seq, slot));
+        for (_, slot, step) in steps {
+            let Some(told) = slots[slot].as_mut() else { continue };
+            // the read inside the hook answers the status the hook is told (decision 0305): the slot's broker takes this
+            // copy at its lend
+            self.hot.mount_trading_gen = self.hot.mount_trading_gen.wrapping_add(1);
+            let routes: Vec<_> = step.routes().collect();
+            self.cold.mount_trading[slot] = step;
+            for status in &routes {
+                // the load-bearing re-check: a hook's panic or its stop may have emptied the slot
+                if !told.contains(status) && self.hot.mounts[slot].is_some() {
+                    // `_any`: the slot's stop was asked above, and a tell never re-enters itself
+                    self.step_mount_hook_any(slot, None, now, |_, mount, ctx| {
+                        mount.strategy.on_trading_status(ctx, status);
+                        if ctx.buffers_anything() {
+                            buffered = true;
+                        } else {
+                            // a tell that placed nothing decides nothing: its drain must not move the input
+                            // hold's judged instant (`input_hold`) to the tell's clock
+                            ctx.inputs = None;
+                        }
+                    });
+                }
+            }
+            *told = routes;
+        }
+        for (slot, entry) in slots.into_iter().enumerate() {
+            if let Some(told) = entry {
+                self.cold.mount_told[slot] = told;
+            }
+        }
+        if !buffered {
+            self.hot.dirty = dirty_before;
+        }
+    }
+
+    /// Take mount `slot`'s status copy now, without telling it: what its lazy `on_start` reads, the status it is told
+    /// right after (`mount_policy.rs`'s `start_mount`).
+    ///
+    /// How often: once per mount's start (`start_mount`).
+    pub(crate) fn take_trading_copy(&mut self, slot: usize) {
+        let current = self.mount_trading_of(slot);
+        if self.cold.mount_trading.len() <= slot {
+            self.cold.mount_trading.resize_with(slot + 1, Default::default);
+        }
+        self.cold.mount_trading[slot] = current;
+        self.hot.mount_trading_gen = self.hot.mount_trading_gen.wrapping_add(1);
+    }
+
+    /// **Queue each change a mount will hear** (the owner's В4, 2026-12-01): after a refresh that moved a status, every
+    /// started mount that is not stopped whose statuses differ from the last one it was told or queued gets the new
+    /// ones at the end of its [`CoreCold::status_queue`], so the next tell tells each in order (a halt and its resume
+    /// with no hook between them both), where it told only the status standing then. Cold: `refresh_status` calls it
+    /// only when a status changed.
+    ///
+    /// How often: once per status refresh that moved a status (`refresh_status`).
+    pub(crate) fn queue_status_changes(&mut self) {
+        let count = self.hot.mounts.len();
+        if self.cold.status_queue.len() < count {
+            self.cold.status_queue.resize_with(count, Vec::new);
+        }
+        // this refresh's number: the tell tells change by change, and mount by mount within one
+        self.cold.status_queue_seq += 1;
+        let seq = self.cold.status_queue_seq;
+        for slot in 0..count {
+            // a mount not started is told its start, a stopped one what moved after its resume: neither queues
+            let hears = self.hot.mounts[slot].is_some()
+                && !self.mount_is_stopped(slot)
+                && !self.hot.mount_policy.get(slot).is_some_and(|p| !p.started);
+            if !hears {
+                continue;
+            }
+            let current = self.mount_trading_of(slot);
+            let last = self.cold.status_queue[slot]
+                .last()
+                .map(|(_, s)| s)
+                .or(self.cold.mount_trading.get(slot));
+            // never told: its first tell tells what stands then
+            if last.is_some_and(|last| !same_told(last, &current)) {
+                self.cold.status_queue[slot].push((seq, current));
+                self.cold.status_queued = true;
+            }
+        }
+    }
+
+    /// Mount slot `slot`'s statuses as the status cache holds them now, ONE PER ROUTE (verdict 6): its own account's
+    /// ([`CoreThread::leg_status`] of its own engine, its latch folded in) and each leg's account's; what its hooks
+    /// read until it is told again. Not [`CoreThread::mount_status`], which folds the legs in too (the worst of the
+    /// mount's routes), so a leg's status would stand for the mount's own account.
+    ///
+    /// How often: once per mount per status tell, per status refresh that moved a status, and per mount's start.
+    fn mount_trading_of(&self, slot: usize) -> crate::runtime::broker::state::MountTradingStatus {
+        let own_engine = self.hot.mount_engine.get(slot).copied();
+        let own = own_engine
+            .and_then(|engine| self.leg_status(slot, engine))
+            .or_else(|| self.mount_status(slot))
+            .unwrap_or_default();
+        // the mount-wide fold (every route and the latch), what the drain judges its every order against
+        let mount = self.mount_status(slot).unwrap_or(own);
+        let legs = self.hot.mount_symbols.get(slot).filter(|legs| !legs.is_empty());
+        let (Some(legs), Some(Some(m))) = (legs, self.hot.mounts.get(slot)) else {
+            return crate::runtime::broker::state::MountTradingStatus { own, legs: None, mount };
+        };
+        let rows: Vec<(vike_marketdata::Symbol, vike_model::TradingStatus)> = legs
+            .iter()
+            .map(|leg| {
+                let venue = self.leg_venue(slot, leg.name_key, m.venue);
+                let engine = self.leg_engine(slot, leg.name_key, venue);
+                (leg.name_key, self.leg_status(slot, engine).unwrap_or(own))
+            })
+            .collect();
+        crate::runtime::broker::state::MountTradingStatus { own, legs: Some(rows.into()), mount }
+    }
+
+    /// Dispatch a per-side FLOW-TOXICITY reading to EVERY strategy mounted on `(venue, symbol)` — the
+    /// occasional control-event twin of [`Self::drive_strategy_feed_status`] (RTDS wallet-toxicity
+    /// guard). The producer fires an [`Ingest::Flow`] at toxicity cadence (a toxicity update, NOT per
+    /// market message), so this path is NOT per-market-message: the p99<10µs event fold is untouched (a
+    /// toxicity reading touches no OMS fold — only the mounted strategy's `on_flow_toxicity` hook + any orders it
+    /// buffers, drained through the one live path). Routes by the mount's OWN `(venue, symbol)` — the
+    /// toxic tape's asset IS the mounted token — exactly the key the feed-status twin routes by, NOT the
+    /// `underlying_symbol` indirection [`Self::drive_strategy_mark`] uses. No mark is set (a toxicity
+    /// reading carries no price); the broker's `price` is the standing mark if one exists, else 0.0. NOT
+    /// warmup-gated — toxic flow is a market fact regardless of bar count (mirroring `on_feed_status`/
+    /// `on_tick_mark`, likewise unconditional). Phase D: iterates ALL mounts on the pair, so e.g. a 1m and a
+    /// 5m mount on the same symbol both hear the same reading. No-op when nothing is mounted on the pair.
+    /// The pair arrives typed and is matched typed ([`Self::mount_hears`] with [`Audience::OwnPair`]).
+    ///
+    /// How often: never on a history core; live, once per flow-toxicity reading (`Ingest::Flow`).
+    pub(crate) fn drive_strategy_flow(
+        &mut self,
+        venue: vike_model::Venue,
+        symbol: vike_marketdata::Symbol,
+        flow: FlowToxicity,
+    ) {
+        let key = vike_model::InstrumentKey { venue, symbol };
+        let idxs: Vec<usize> = (0..self.hot.mounts.len())
+            .filter(|&i| self.mount_hears(i, key, Audience::OwnPair))
+            .collect();
+        if idxs.is_empty() {
+            return;
+        }
+        let now = self.core_clock();
+        for index in idxs {
+            self.step_mount_hook(index, None, now, |_, mount, ctx| {
+                mount.strategy.on_flow_toxicity(ctx, flow);
+            });
+        }
+    }
+
+    /// Route an UNDERLYING/reference mark to EVERY mount that WATCHES this `(venue, symbol)` as its
+    /// cross-symbol `underlying_symbol` ("Option B") — a DIFFERENT symbol than the mount TRADES on.
+    /// The occasional mark-drain twin of [`Self::drive_strategy_feed_status`]: it fires only from
+    /// `drain_market`'s venue-mark loop, never the per-market-message hot fold, so the p99<10µs event
+    /// fold is untouched (a mark touches no OMS fold — only the matching strategy's `on_tick_mark` hook +
+    /// any orders it buffers, drained through the one live path). Distinct from the mark write in
+    /// `drain_market` that precedes it: that files the mark for the (venue, symbol) it names; THIS
+    /// delivers the SAME mark to any strategy that anchors on it while trading a different token.
+    ///
+    /// The routing ([`Audience::Underlying`]) is the only real difference from the feed-status twin:
+    /// it matches a mount's `underlying_symbol`, not its own `symbol`, and the broker ctx is built on
+    /// the matching mount's OWN `(venue, symbol)` — the series it trades — with `now = ts` (the
+    /// mark's event time). The underlying rides ONLY in the `TickMark`. NOT warmup-gated (an underlying
+    /// observation is a market fact regardless of bar count, mirroring `on_feed_status`). EARLY-RETURN
+    /// when no mount declares this underlying — a run with no underlying-anchored mount never allocates
+    /// here, so it is byte-identical. The `TickMark` itself is `Copy` (its symbol a [`vike_marketdata::Symbol`] handle):
+    /// building it allocates nothing. The pair arrives typed and is matched typed ([`Self::mount_hears`] with
+    /// [`Audience::Underlying`]: the mount's underlying handle, typed where it mounted).
+    ///
+    /// How often: never on a history core (it drains no venue mark); live, once per venue mark and per tap top the
+    /// market drain takes (`drain_market`).
+    pub(crate) fn drive_strategy_mark(
+        &mut self,
+        venue: vike_model::Venue,
+        symbol: vike_marketdata::Symbol,
+        price: f64,
+        ts: i64,
+    ) {
+        let key = vike_model::InstrumentKey { venue, symbol };
+        let idxs: Vec<usize> = (0..self.hot.mounts.len())
+            .filter(|&i| self.mount_hears(i, key, Audience::Underlying))
+            .collect();
+        if idxs.is_empty() {
+            return;
+        }
+        let mark = TickMark { symbol, price, timestamp: ts };
+        for index in idxs {
+            // the mount's OWN series (venue, symbol) — the token it trades, so its standing mark is
+            // the broker's price — NOT the underlying it merely watches, which rides only in `mark`
+            // and is not a declared leg at all (it is `Mount::underlying_symbol`).
+            self.step_mount_hook(index, None, ts, |_, mount, ctx| {
+                mount.strategy.on_tick_mark(ctx, &mark);
+            });
+        }
+    }
+
+    /// Route a CROSS-VENUE L1 touch to every mount that DECLARED this exact `(venue, symbol)` as a
+    /// leg on a venue OTHER than its own — the xEMM reference-price lane, and the ONLY inbound path
+    /// by which a strategy can see a second exchange's book.
+    ///
+    /// ## What it exists to fix
+    ///
+    /// #997 routed cross-venue ORDERS: `resolve_intent_key` reads `MountLeg::venue` and
+    /// `apply_intent` delivers the request to that venue's engine. But `MountLeg::venue` is read at
+    /// that ONE site, on the OUTBOUND path. Every inbound predicate — the bar lane
+    /// ([`Self::moment_steps`]), the tick lane ([`Self::drive_strategy_tick`]), feed status
+    /// ([`Self::drive_strategy_feed_status`]) and the underlying mark
+    /// ([`Self::drive_strategy_mark`]) — asks with the mount's own venue (`Audience::Bar`,
+    /// `Audience::Tick`, `Audience::OwnPair`, `Audience::Underlying`), so a message of a FOREIGN
+    /// venue never reaches the mount, whatever leg it declares. A leg declared
+    /// `MountLeg::at("BTC-USDT-SWAP", vike_model::Venue::Okx)` on a hyperliquid mount therefore had its orders routed
+    /// to okx and NEVER received okx's quotes. A cross-exchange maker prices its resting quotes off
+    /// the other venue's touch, so without this lane the strategy has no input at all.
+    ///
+    /// ## The rule, and why it is disjoint from the tick lane rather than a widening of it
+    ///
+    /// [`Audience::Reference`] is the rule (a mount on ANOTHER venue that declared this exact
+    /// `(symbol, venue)` as a leg). It is DISJOINT from [`Audience::Tick`], so one tick can never
+    /// reach one mount through both and nothing is dispatched twice. Widening the tick lane instead
+    /// — the obvious alternative — was rejected because it would make a foreign-venue tick an
+    /// EMISSION surface keyed on the FOREIGN series (see the drain note below), which silently
+    /// misroutes the maker's own quotes.
+    ///
+    /// ## ⚠ The ctx and the drain are the MOUNT'S OWN — this is the safety property
+    ///
+    /// The [`LiveBroker`] is built on the mount's OWN engine/series and
+    /// [`Self::drain_broker`] is called with the mount's own `(venue, symbol)`, NEVER the tick's.
+    /// That is what makes it safe for a strategy to place, re-price and pull its maker quotes from
+    /// this hook:
+    ///
+    /// - a maker's quote names `""` (`OrderBroker::place`), so it carries `symbol: None`,
+    ///   `resolve_intent_key` yields the DRAIN's symbol on the
+    ///   mount's own venue (the mount's own symbol is not a declared leg). Drained on the tick's
+    ///   series instead, that same buffered quote would resolve to the REFERENCE venue and be
+    ///   placed there — the maker's own quote landing on the hedge venue;
+    /// - an order's id is the MOUNT's whatever the lane (decision 0313: the mount's index of its ids),
+    ///   so a quote placed from THIS lane is modified and cancelled by its id from any other.
+    ///
+    /// A symbol-carrying `place(leg_symbol, "", …)` still routes to the leg's venue
+    /// through the existing `resolve_intent_key`, which is how the hedge leg reaches venue B.
+    ///
+    /// ## Cost
+    ///
+    /// Gated by `any_mount_ref` at BOTH call sites (`Ingest::Quote`, `Ingest::Book`), which is
+    /// `false` for every runtime that has no cross-venue mount — so this is one bool load on the
+    /// per-market-message fold the `p99 < 10µs` gate measures, and the `TickQuote` below is built
+    /// only AFTER a mount matched. NOT warmup-gated (a reference touch is a market fact regardless
+    /// of the mount's own bar count, mirroring [`Self::drive_strategy_mark`]).
+    ///
+    /// No mark, no price-board write and no OMS fold happen here: the reference venue's own engine
+    /// (if one is mounted) receives its marks through the ordinary lanes in the `Ingest` arms above
+    /// this call. This lane is purely strategy delivery.
+    ///
+    /// The touch's pair is its tick ROW's (`runtime/tick_rows.rs`), typed where the message entered, as
+    /// [`Self::drive_strategy_tick`] reads it: the caller's fold keeps neither the venue nor the symbol live across
+    /// the strategy calls before this one.
+    ///
+    /// How often: once per quote and book top of a pair some mount declared as a leg on another venue
+    /// (`RARE_MOUNT_REF`), in a backtest and live; never on a core with no such mount.
+    pub(crate) fn drive_strategy_reference_quote(
+        &mut self,
+        row: usize,
+        bid: f64,
+        ask: f64,
+        bid_size: f64,
+        ask_size: f64,
+        ts: i64,
+    ) {
+        let (venue, symbol) = (self.hot.tick_rows[row].venue, self.hot.tick_rows[row].symbol);
+        let key = vike_model::InstrumentKey { venue, symbol };
+        let idxs: Vec<usize> = (0..self.hot.mounts.len())
+            .filter(|&i| self.mount_hears(i, key, Audience::Reference))
+            .collect();
+        if idxs.is_empty() {
+            return;
+        }
+        // Built AFTER the match so a runtime with a cross-venue mount still allocates nothing for
+        // the (far more numerous) ticks of venues/symbols no mount declared.
+        let q = vike_marketdata::TickQuote {
+            timestamp: ts,
+            local_timestamp: 0,
+            bid,
+            ask,
+            bid_size,
+            ask_size,
+            symbol,
+        };
+        for index in idxs {
+            // The mount's OWN (venue, symbol, interval) — the series it RESTS on, and so its engine,
+            // its standing mark (the reference touch is a FOREIGN venue's price, never this mount's
+            // mark) and its drain: the hook's own pair (`step_mount_hook`), never the tick's, which would
+            // place the maker's own quotes on the reference venue — see this method's doc. The reference
+            // venue rides only in the `venue` argument handed to the hook.
+            self.step_mount_hook(index, None, ts, |_, mount, ctx| {
+                // the strategy hears the reference venue typed (its hook's signature)
+                mount.strategy.on_tick_quote_reference(ctx, venue, &q);
+            });
+        }
+    }
+
+    /// Route a live-parameter update ([`Command::UpdateParams`]) to ONE mount and run its
+    /// `on_strategy_params` hook (the live-parameter plane, audit co8). The occasional-control-event
+    /// twin of [`Self::drive_strategy_feed_status`], with a single addressee: a RARE re-tune command,
+    /// never a market message, so the p99<10µs event fold is untouched and NO OMS state is folded —
+    /// only the mounted strategy hot-swaps its tunables, plus any orders that hook buffers, drained
+    /// through the one live path (the maker buffers none: it re-prices its resting orders IN PLACE on
+    /// the next tick, so queue position is preserved). No mark rides a param update; `price` is the
+    /// standing mark if one exists, else 0.0. NOT warmup-gated (a re-tune is a control fact, like a
+    /// status change).
+    ///
+    /// WHICH mount is [`Self::params_target`]'s rule, and every case it does not deliver is a
+    /// recent-events note with nothing retuned: a re-tune that vanished silently, or reached a
+    /// mount the operator did not mean, is worse than one that said no (the same contract as
+    /// `MountStrategy` / `UnmountStrategy`).
+    ///
+    /// How often: never on a history core; live, once per operator's re-tune (`Command::UpdateParams`).
+    pub(crate) fn drive_strategy_params(&mut self, update: &ParamsUpdate) {
+        let Some(index) = self.params_target(update) else {
+            return;
+        };
+        // a mount its not-active policy stopped is re-tuned by nothing (`mount_policy.rs`), and says so
+        if self.mount_is_stopped(index) {
+            let mount = self.hot.mount_ids.slot(index);
+            self.say_strategy_drive(NoteCoreStrategyDrive::ParamsStopped { mount });
+            return;
+        }
+        let now = self.core_clock();
+        // `params_target` delivers only to a LIVE mount whose own (venue, symbol, interval) IS the
+        // payload's (`Audience::OwnSeries`), so the hook's own pair, filed where the mount entered, is the payload's:
+        // the payload's text is read once, in `params_target`
+        let params = &update.params;
+        self.step_mount_hook(index, None, now, |_, mount, ctx| {
+            mount.strategy.on_strategy_params(ctx, params);
+        });
+    }
+
+    /// The slot [`Self::drive_strategy_params`] delivers `update` to, or `None` after saying why in
+    /// recent-events (a COLD path: it runs only when the command arrives, so it allocates freely).
+    ///
+    /// - `mount_id: Some(id)`: `id` is sanitized the way ids are STORED (`maker-a` finds `maker_a`,
+    ///   the `unmount_strategy_runtime` identity law) and must name a LIVE slot whose own
+    ///   `(venue, symbol, interval)` is the payload's. An empty id, an unknown or unmounted id and
+    ///   a triple that disagrees with the mount (a client acting on a stale view of what the id is
+    ///   mounted on) each refuse; none falls back to the triple.
+    /// - `mount_id: None`: the pre-field shape. Exactly one live mount on the triple
+    ///   ([`Audience::OwnSeries`]) is delivered to as before; none is a note; TWO OR MORE are a note
+    ///   naming them, because the first of them is not a safe guess for a re-tune (decision 0110
+    ///   recorded the first-match lane as a known gap, this is its fix).
+    ///
+    /// How often: once per operator's re-tune (`drive_strategy_params`).
+    fn params_target(&mut self, update: &ParamsUpdate) -> Option<usize> {
+        let ParamsUpdate { venue, symbol, interval, mount_id, .. } = update;
+        let own = Audience::OwnSeries { interval: *interval };
+        // the update's venue (typed at the control door) and symbol read once into a key
+        let key = vike_model::InstrumentKey::new(*venue, symbol);
+        let Some(raw) = mount_id.as_ref().map(|m| m.name()) else {
+            let hearers: Vec<usize> =
+                (0..self.hot.mounts.len()).filter(|&i| self.mount_hears(i, key, own)).collect();
+            return match hearers[..] {
+                [only] => Some(only),
+                [] => {
+                    let (venue, symbol, interval) = (*venue, symbol.clone(), *interval);
+                    let note = NoteCoreStrategyDrive::ParamsNoMountOn { venue, symbol, interval };
+                    self.say_strategy_drive(note);
+                    None
+                }
+                _ => {
+                    let mounts = List::texts(
+                        hearers.iter().map(|&i| format!("`{}`", self.hot.mount_ids.slot_name(i))),
+                    );
+                    self.say_strategy_drive(NoteCoreStrategyDrive::ParamsAmbiguous {
+                        count: hearers.len(),
+                        venue: *venue,
+                        symbol: symbol.clone(),
+                        interval: *interval,
+                        mounts,
+                    });
+                    None
+                }
+            };
+        };
+        if raw.trim().is_empty() {
+            self.say_strategy_drive(NoteCoreStrategyDrive::ParamsEmptyId);
+            return None;
+        }
+        let want = vike_model::mount_id_with(Some(raw), "", "", "");
+        let Some(i) = self.hot.mount_ids.live_slot_of(&want, &self.hot.mounts) else {
+            self.say_strategy_drive(NoteCoreStrategyDrive::ParamsNoSuchMount { mount: want });
+            return None;
+        };
+        if !self.mount_hears(i, key, own) {
+            let m = self.hot.mounts[i].as_ref().expect("a live slot was just found");
+            let note = NoteCoreStrategyDrive::ParamsOtherSeries {
+                // the live slot `want` found: its id's text is `want`
+                mount: self.hot.mount_ids.slot(i),
+                runs_venue: m.venue,
+                runs_symbol: m.symbol.clone(),
+                runs_interval: m.interval.clone(),
+                venue: *venue,
+                symbol: symbol.clone(),
+                interval: *interval,
+            };
+            self.say_strategy_drive(note);
+            return None;
+        }
+        Some(i)
+    }
+
+    /// Apply a SANDBOXED strategy's answer to one hook ([`Ingest::MountReply`], decision 0273 item 3): the
+    /// mount's own [`LiveBroker`] over its OWN series (`vike_execution::MountReply::mount_id`'s doc: where every
+    /// lane drains that mount's symbol-less intents), built by [`Self::step_mount_hook`] exactly as for an
+    /// in-process hook, the reply's intents written into its buffers, then the ONE drain. So the reply meets
+    /// every gate an in-process hook's orders meet, and its orders are filed under the ids the child minted, which
+    /// the replay lines the mount's counter up with (`LiveBroker::order_ids`, decision 0313).
+    ///
+    /// A reply for a mount that is gone (unmounted while its answer travelled) or a parcel of another type
+    /// is a recent-events note with nothing applied. COLD: one message per answered hook, never per market
+    /// message, and `#[inline(never)]` like every cold helper with one call site in `dispatch`.
+    ///
+    /// How often: never on a history core; live, once per answered hook of a sandboxed mount (`Ingest::MountReply`).
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn apply_mount_reply(&mut self, reply: vike_execution::MountReply) {
+        let vike_execution::MountReply { mount_id, now, on_bar, strategy_now, apply } = reply;
+        let Some(index) = self.hot.mount_ids.live_slot(mount_id, &self.hot.mounts) else {
+            self.say_strategy_drive(NoteCoreStrategyDrive::ReplyNoMount { mount: mount_id });
+            return;
+        };
+        let Ok(intents) = apply.downcast::<crate::runtime::MountReplyIntents>() else {
+            self.say_strategy_drive(NoteCoreStrategyDrive::ReplyWrongParcel { mount: mount_id });
+            return;
+        };
+        // the mount's own pair, filed by number where it mounted: its bar forecasts are journaled on it
+        let vike_model::InstrumentKey { venue, symbol } = self.mount_v(index);
+        let crate::runtime::MountReplyIntents { write, applied } = *intents;
+        // The bar orders of a `fill = "close"` mount on a paper engine fill at that bar's close, as an
+        // in-process strategy's do (`step_mount_on_bar_over`): the reply came later, the close did not move.
+        if on_bar {
+            self.hold_paper_close(index);
+        }
+        // `_any`: a STOPPED mount's answer (its `on_stop`'s, or a hook's it was asked before the stop) is applied
+        // too, its opening orders refused at the drain, and acked below, or the proxy's supervisor waits for the ack
+        // for good and a resumed mount hears nothing (`mount_policy.rs`).
+        // A bar's reply is drained at the core's clock, never before the bar's close, as an in-process bar step's is
+        // (`CoreThread::bar_step_clock`): it came at or after the bar's close, so a `day` order is not born on its
+        // open's day. The close is the one the hook's `now()` answered (`MountReply::strategy_now`): a trade-count
+        // bar's width is gone from the mount's slot by now (the round-4 re-review's m2). Its reads keep the hook's
+        // time; any other reply drains at it, as its in-process hook does.
+        let drain_at = if on_bar { self.core_clock().max(strategy_now) } else { now };
+        let mut told = None;
+        self.step_mount_hook_any(index, None, drain_at, |core, _, ctx| {
+            ctx.now = now;
+            told = write(&mut *ctx);
+            // A bar's answer decided at that bar's CLOSE (`now` is its open): its forecasts are stamped there.
+            if on_bar {
+                core.journal_bar_forecasts(index, venue, symbol, ctx);
+            }
+        });
+        // the reply is its bar step's own end: its close orders fill now (P7 of a moment of one step)
+        self.end_paper_hold(index);
+        self.fill_held_closes(&[]);
+        // The deliveries the drain caused (the `handle` that called this does the same right after; here
+        // they come BEFORE `applied`, so the proxy files them ahead of the hooks queued meanwhile).
+        self.dispatch_applied_fills();
+        // The mount's rebalance work that waited at its gate while this reply was in flight takes its turn now, above
+        // the reply's ids and before the ack lets the mount's next event shut the gate again (`crate::MintGate`). What
+        // it delivers is no consequence of the reply, so the consequences are told over first: it queues as a boundary
+        // pass's would. With no turn the write built no tell and the ack tells them over (no extra lock, no
+        // allocation per reply).
+        if self.rare & RARE_WORKS_ORDERS != 0
+            && !self.cold.rebalances.is_empty()
+            && self.mint_turn_waited(index)
+        {
+            if let Some(told) = told {
+                told();
+            }
+            let now = self.hot.config.clock.now_ms();
+            self.run_guarded(|core| core.drive_rebalances(Some(mount_id), now));
+        }
+        applied();
+    }
+}
+
+/// Two copies a mount would be told alike: the same status on every route and the same mount-wide fold.
+///
+/// How often: once per mount per status tell after a change and per status refresh that moved a status.
+fn same_told(
+    a: &crate::runtime::broker::state::MountTradingStatus,
+    b: &crate::runtime::broker::state::MountTradingStatus,
+) -> bool {
+    a.mount == b.mount && a.routes().eq(b.routes())
+}

@@ -1,0 +1,43 @@
+[package]
+name = "vike-ai"
+version.workspace = true
+edition = "2024"
+rust-version.workspace = true
+publish = false
+description = "The in-app AI chat's model clients: the LlmClient seam and its Anthropic and Cerebras clients over ureq, on the user's own key. The chat drives one over the vike-mcp tool table (Studio SP3, BYO key)."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `leaf`: a crate
+# that names at most the floor. MEASURED 2026-12-10: its one normal vike edge is `vike-transport` (4), once the
+# authoring loop, its prompt, its two tools and its trial ledger left (the research-cloud plan's (ц), the owner's
+# "yes" of 2026-12-09: the chat runs the `vike-mcp` tool table) and took `vike-analytics`, `vike-catalog`,
+# `vike-data` and `vike-model` with them. Its only consumer is `vike-studio` (80).
+#
+# ⚠ WAS `domain-stacked` (25) from 2026-11-22 until 2026-12-10, the arithmetic floor over `vike-data` and
+# `vike-catalog` (20). ⚠ WAS `engine` (30) from 2026-09-28 until 2026-11-22, set by ONE edge, `vike-simulator`
+# (25), a DEV edge since 2026-11-10: a rank above what a crate uses is permission for an edge it should not take.
+# ⚠ WAS `engine-stacked` (35) from the simulator split (2026-09-27) until 2026-09-28, `research` (45) before it
+# (docs/decisions/0087-the-simulator-leaves-the-harness.md), and `service` (50) before that.
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 15
+
+[dependencies]
+# ⚠ TOMBSTONE — `vike-analytics` (the deflated Sharpe), `vike-catalog` (the foreign-quoted and coin-margined
+# refusals), `vike-data` (the held-out slice's bars) and `vike-model` (the ledger's clock) stood here until
+# 2026-12-10, each for the authoring loop alone, and `serde` and `tracing` for its trial ledger. The loop is
+# deleted: the chat runs the `vike-mcp` tools, and the backtest server refuses, runs, saves and counts.
+serde_json = { workspace = true }
+ureq = { workspace = true }
+# The providers' HTTP agent, `vike_transport::http::blocking_agent_with_timeout` (4xx/5xx as responses, no redirect,
+# the DNS resolver, the caller's timeout): the one spelling the webhook transport and the tradehub's Telegram poll
+# share (decision 0299; it was vike-alerting's `no_redirect_agent`, this crate's only use of that crate). Layer 4,
+# and it names no `vike-*` crate itself, so it adds nothing below it; no `websocket`.
+vike-transport = { path = "../vike-transport" }
+
+[dev-dependencies]
+# Test-only: `vike_log::loopback::redirecting_origin`, the one loopback 302 origin every no-redirect agent
+# test dials (`test-support`). A DEV edge onto the std-only logging leaf; nothing ships it.
+vike-log = { path = "../vike-log", features = ["test-support"] }
+
+[lints]
+workspace = true
