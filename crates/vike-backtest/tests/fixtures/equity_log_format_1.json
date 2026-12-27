@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "build": "aaaaaaa",
+  "steps": 400,
+  "curve_fnv": "5aaae2bc6ac33898",
+  "cash": 1000.0,
+  "currency": "USD",
+  "decide": "sequential",
+  "symbols": [
+    "ETHUSDT",
+    "BTCUSDT"
+  ],
+  "values": [
+    {
+      "kind": "linear",
+      "per_unit": 1.0
+    },
+    {
+      "kind": "linear",
+      "per_unit": 1.0
+    }
+  ],
+  "series": [
+    {
+      "venue": "binance",
+      "symbol": "ETHUSDT",
+      "source": null,
+      "interval": "1m",
+      "from": 0,
+      "to": 100000000,
+      "splits": [],
+      "first_bar": 60000,
+      "last_bar": 24000000,
+      "closes_fnv": "64213f6d20833d2c",
+      "days": [
+        {
+          "day": 0,
+          "stamp": 5664159984628755187,
+          "provisional": false
+        }
+      ]
+    },
+    {
+      "venue": "binance",
+      "symbol": "BTCUSDT",
+      "source": null,
+      "interval": "1m",
+      "from": 0,
+      "to": 100000000,
+      "splits": [],
+      "first_bar": 60000,
+      "last_bar": 24000000,
+      "closes_fnv": "8499f387d7380767",
+      "days": [
+        {
+          "day": 0,
+          "stamp": 10236039825362518633,
+          "provisional": false
+        }
+      ]
+    }
+  ]
+}

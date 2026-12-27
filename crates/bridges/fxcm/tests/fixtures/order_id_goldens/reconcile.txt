@@ -1,0 +1,39 @@
+== every listing names our order client id by the venue order id, and no other row names one
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000301","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","side":-1,"order_type":"stop","qty":2000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000303","order_client_id":"deadbeef9","side":1,"order_type":"stop","qty":3000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000304","order_client_id":"fxt2fx0801","side":-1,"order_type":"limit","qty":4000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000305","order_client_id":null,"side":1,"order_type":"limit","qty":5000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"","order_client_id":null,"side":1,"order_type":"limit","qty":7000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"GBPUSD","venue_order_id":"917000306","order_client_id":null,"side":-1,"order_type":"stop","qty":6000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000301","venue_order_id":"917000301","order_client_id":"S000109lq6ie7tdnopzCL","side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000302","venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","side":-1,"last_qty":600.0,"last_price":1.2,"commission":0.04,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000304","venue_order_id":"917000399","order_client_id":null,"side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+open orders truncated false
+open order {"venue_order_id":"917000301","order_client_id":"S000109lq6ie7tdnopzCL","symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","symbol":"EURUSD","side":-1,"price":null,"order_type":"stop","qty":2000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000303","order_client_id":"deadbeef9","symbol":"EURUSD","side":1,"price":null,"order_type":"stop","qty":3000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000304","order_client_id":"fxt2fx0801","symbol":"EURUSD","side":-1,"price":null,"order_type":"limit","qty":4000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000305","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":5000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":7000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000306","order_client_id":null,"symbol":"GBPUSD","side":-1,"price":null,"order_type":"stop","qty":6000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+
+== an order the exec thread forgot names none
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000301","order_client_id":null,"side":1,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","side":-1,"order_type":"stop","qty":2000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000303","order_client_id":null,"side":1,"order_type":"stop","qty":3000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000304","order_client_id":"fxt2fx0801","side":-1,"order_type":"limit","qty":4000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"917000305","order_client_id":null,"side":1,"order_type":"limit","qty":5000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"EURUSD","venue_order_id":"","order_client_id":null,"side":1,"order_type":"limit","qty":7000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+order {"venue":"fxcm","symbol":"GBPUSD","venue_order_id":"917000306","order_client_id":null,"side":-1,"order_type":"stop","qty":6000.0,"filled_qty":0.0,"average_price":0.0,"status":"ACCEPTED","timestamp":0}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000301","venue_order_id":"917000301","order_client_id":null,"side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000302","venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","side":-1,"last_qty":600.0,"last_price":1.2,"commission":0.04,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+fill {"venue":"fxcm","symbol":"EURUSD","trade_id":"287000304","venue_order_id":"917000399","order_client_id":null,"side":1,"last_qty":1000.0,"last_price":1.1,"commission":0.0,"commission_asset":"","liquidity_side":"","timestamp":1678881600000}
+open orders truncated false
+open order {"venue_order_id":"917000301","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":1000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000302","order_client_id":"E000009lq6ie7tdnopzCL","symbol":"EURUSD","side":-1,"price":null,"order_type":"stop","qty":2000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000303","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"stop","qty":3000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000304","order_client_id":"fxt2fx0801","symbol":"EURUSD","side":-1,"price":null,"order_type":"limit","qty":4000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000305","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":5000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"","order_client_id":null,"symbol":"EURUSD","side":1,"price":null,"order_type":"limit","qty":7000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}
+open order {"venue_order_id":"917000306","order_client_id":null,"symbol":"GBPUSD","side":-1,"price":null,"order_type":"stop","qty":6000.0,"filled_qty":0.0,"status":"ACCEPTED","timestamp_ms":0}

@@ -1,0 +1,108 @@
+# A vike-trader server on Alibaba Cloud: the ROS template behind the README's Alibaba Cloud button.
+#
+# It creates ONE ECS server (Ubuntu 24.04 from the image family, so no region's image id is spelled here; 4 GB,
+# `ecs.e-c1m2.large` by default) in a VPC of its own, with a public IP and ONLY port 22 open, and gives it
+# `deploy/docker/server-install.sh` from the public mirror's main as its first-boot user data: Docker, the app user
+# `viketrader` with the key pair's key (Alibaba's Ubuntu images put it on root, and the script copies it), the image, the
+# server install in /srv/viketrader. Every daemon listens on loopback; the desktop connects over SSH with the line the
+# stack prints as `ConnectLine`.
+#
+# ECS, not Simple Application Server: ROS's `ALIYUN::SWAS::Instance` takes no user data and no firewall rule.
+# ROS reads a template from any public https URL, so the button links to this file on the mirror and nothing of it
+# lives in the project owner's Alibaba account. The button opens the international site in Singapore: GitHub is often
+# unreachable from mainland China, where the first-boot download would fail.
+ROSTemplateFormatVersion: "2015-09-01"
+Description: >-
+  vike-trader server on Alibaba Cloud ECS (Ubuntu 24.04, 4 GB). Opens only SSH (22); the desktop connects over
+  SSH. Every account starts as paper.
+Parameters:
+  ZoneId:
+    Type: String
+    AssociationProperty: ALIYUN::ECS::Instance:ZoneId
+    Label: Zone
+  InstanceType:
+    Type: String
+    Default: ecs.e-c1m2.large
+    AssociationProperty: ALIYUN::ECS::Instance::InstanceType
+    AssociationPropertyMetadata:
+      ZoneId: ${ZoneId}
+    Label: Instance type
+    Description: 2 vCPU and 4 GB is enough; pick another if this zone lacks it.
+  KeyPairName:
+    Type: String
+    AssociationProperty: ALIYUN::ECS::KeyPair::KeyPairName
+    Label: SSH key pair
+    Description: An ECS key pair of this region (ECS console > Key Pairs); the desktop logs in with it as the user viketrader.
+  Version:
+    Type: String
+    Default: ""
+    AllowedPattern: "^([0-9]+\\.[0-9]+\\.[0-9]+)?$"
+    Label: Image version
+    Description: >-
+      The vikeio/vike-trader image version (hub.docker.com/r/vikeio/vike-trader/tags); empty for the newest one
+      the install script is proven with.
+Resources:
+  Vpc:
+    Type: ALIYUN::ECS::VPC
+    Properties:
+      VpcName: vike-trader
+      CidrBlock: 172.16.0.0/16
+  VSwitch:
+    Type: ALIYUN::ECS::VSwitch
+    Properties:
+      VSwitchName: vike-trader
+      VpcId:
+        Ref: Vpc
+      ZoneId:
+        Ref: ZoneId
+      CidrBlock: 172.16.0.0/24
+  SecurityGroup:
+    Type: ALIYUN::ECS::SecurityGroup
+    Properties:
+      SecurityGroupName: vike-trader
+      VpcId:
+        Ref: Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          PortRange: 22/22
+          SourceCidrIp: 0.0.0.0/0
+  Server:
+    Type: ALIYUN::ECS::InstanceGroup
+    Properties:
+      InstanceName: vike-trader
+      MaxAmount: 1
+      ZoneId:
+        Ref: ZoneId
+      VpcId:
+        Ref: Vpc
+      VSwitchId:
+        Ref: VSwitch
+      SecurityGroupId:
+        Ref: SecurityGroup
+      InstanceType:
+        Ref: InstanceType
+      ImageFamily: acs:ubuntu_24_04_x64
+      SystemDiskCategory: cloud_essd
+      SystemDiskSize: 60
+      InternetChargeType: PayByTraffic
+      InternetMaxBandwidthOut: 100
+      KeyPairName:
+        Ref: KeyPairName
+      UserData:
+        Fn::Sub: |
+          #!/bin/bash
+          curl -fsSL https://raw.githubusercontent.com/vike-io/vike-trader/main/deploy/docker/server-install.sh | VIKE_VERSION=${Version} bash
+Outputs:
+  ConnectLine:
+    Description: >-
+      Paste into the desktop's Data Manager > Backend > Server and press "Connect over ssh" (the install takes about
+      five minutes after the server starts; /var/log/cloud-init-output.log on the server shows it).
+    Value:
+      Fn::Sub:
+        - viketrader@${Ip}:/srv/viketrader
+        - Ip:
+            Fn::Select:
+              - "0"
+              - Fn::GetAtt:
+                  - Server
+                  - PublicIps
