@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc d6b37d764d5353a104f7d6feebe8206adace0baa8e652d10050220840bc84894 # shrinks to symbol = " ", events = [BookDelta(L2BookUpdate { timestamp: 0, local_timestamp: 0, sequence: 0, kind: Delta, tick_size: -0.0, bids: [], asks: [], symbol: "\0" })]

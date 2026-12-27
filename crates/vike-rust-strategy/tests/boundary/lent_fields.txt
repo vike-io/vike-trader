@@ -1,0 +1,68 @@
+Bar: 56 bytes, align 8
+Bar.timestamp: i64 @ 0
+Bar.open: f64 @ 8
+Bar.high: f64 @ 16
+Bar.low: f64 @ 24
+Bar.close: f64 @ 32
+Bar.volume: f64 @ 40
+Bar.symbol: core::option::Option<vike_marketdata::symbol::Symbol> @ 48
+TradeClosedRow: 120 bytes, align 8
+TradeClosedRow.symbol: vike_marketdata::symbol::Symbol @ 0
+TradeClosedRow.tag: compact_str::CompactString @ 8
+TradeClosedRow.side: i32 @ 32
+TradeClosedRow.entry_timestamp: i64 @ 40
+TradeClosedRow.entry_bar: usize @ 48
+TradeClosedRow.entry_price: f64 @ 56
+TradeClosedRow.exit_timestamp: i64 @ 64
+TradeClosedRow.exit_bar: usize @ 72
+TradeClosedRow.exit_price: f64 @ 80
+TradeClosedRow.qty: f64 @ 88
+TradeClosedRow.pnl: f64 @ 96
+TradeClosedRow.commission: f64 @ 104
+TradeClosedRow.net: f64 @ 112
+TickQuote: 56 bytes, align 8
+TickQuote.timestamp: i64 @ 0
+TickQuote.local_timestamp: i64 @ 8
+TickQuote.bid: f64 @ 16
+TickQuote.ask: f64 @ 24
+TickQuote.bid_size: f64 @ 32
+TickQuote.ask_size: f64 @ 40
+TickQuote.symbol: vike_marketdata::symbol::Symbol @ 48
+TickTrade: 48 bytes, align 8
+TickTrade.timestamp: i64 @ 0
+TickTrade.local_timestamp: i64 @ 8
+TickTrade.price: f64 @ 16
+TickTrade.size: f64 @ 24
+TickTrade.is_buyer_maker: bool @ 32
+TickTrade.symbol: vike_marketdata::symbol::Symbol @ 40
+TickMark: 24 bytes, align 8
+TickMark.symbol: vike_marketdata::symbol::Symbol @ 0
+TickMark.price: f64 @ 8
+TickMark.timestamp: i64 @ 16
+PerpMetric: 72 bytes, align 8
+PerpMetric.ts: i64 @ 0
+PerpMetric.funding_rate: core::option::Option<f64> @ 8
+PerpMetric.mark: core::option::Option<f64> @ 24
+PerpMetric.premium: core::option::Option<f64> @ 40
+PerpMetric.open_interest: core::option::Option<f64> @ 56
+OrderListLegAbi: 136 bytes, align 8
+OrderListLegAbi.label: vike_rust_strategy::abi::StrAbi @ 0
+OrderListLegAbi.side: i32 @ 16
+OrderListLegAbi.qty: f64 @ 24
+OrderListLegAbi.order_type: u32 @ 32
+OrderListLegAbi.price: vike_rust_strategy::abi::OptionAbi<f64> @ 40
+OrderListLegAbi.trigger_price: vike_rust_strategy::abi::OptionAbi<f64> @ 56
+OrderListLegAbi.trail: vike_rust_strategy::abi::OptionAbi<f64> @ 72
+OrderListLegAbi.reduce_only: bool @ 88
+OrderListLegAbi.time_in_force: u32 @ 92
+OrderListLegAbi.parent: vike_rust_strategy::abi::OptionAbi<usize> @ 96
+OrderListLegAbi.contingency: vike_rust_strategy::abi::OptionAbi<u32> @ 112
+OrderListLegAbi.linked: vike_rust_strategy::abi::SliceAbi<usize> @ 120
+RebalanceRequestAbi: 56 bytes, align 8
+RebalanceRequestAbi.label: vike_rust_strategy::abi::StrAbi @ 0
+RebalanceRequestAbi.legs: vike_rust_strategy::abi::SliceAbi<vike_rust_strategy::abi::RebalanceLegAbi> @ 16
+RebalanceRequestAbi.buffer: vike_rust_strategy::abi::OptionAbi<f64> @ 32
+RebalanceRequestAbi.min_order: f64 @ 48
+RebalanceLegAbi: 16 bytes, align 8
+RebalanceLegAbi.leg: u32 @ 0
+RebalanceLegAbi.weight: f64 @ 8

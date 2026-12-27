@@ -1,0 +1,12 @@
+# vike frame record v1 (vike_ui_theme::frame_record)
+# scenario: home_no_server
+ppp 1  primitives 8  vertices 1736  triangles 1198
+----
+   0  clip [0 0 210 960]  tex M0  v 8  t 10  solid [-1 -1 210 961]  glyph -  runs 1  #1b1b1bff*4  d 7b778baf729faefd
+   1  clip [8 891 201 958]  tex M0  v 172  t 190  solid [8 891 202 959]  glyph [25 908 123 935]  runs 43  #1b1b1bff*4 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2 #161b22ff*1 #2f343cff*2  +..  d ff9712f4a384a09e
+   2  clip [0 0 210 960]  tex M0  v 452  t 282  solid [7 58 202 292]  glyph [16 14 106 360]  runs 23  #9aa4b1ff*4 #ffffffff*24 #161b22ff*20 #3ee08aff*8 #e7ecf4ff*16 #858991ff*4 #9aa4b1ff*28 #858991ff*4 #9aa4b1ff*40 #2f343cff*4 #858991ff*20 #9aa4b1ff*40 #858991ff*4 #9aa4b1ff*36 #858991ff*4 #9aa4b1ff*48  +..  d c38db92436184f95
+   3  clip [0 0 1440 960]  tex M0  v 8  t 10  solid [209 -1 211 961]  glyph -  runs 1  #3c3c3cff*4  d e282671ab3738f46
+   4  clip [210 0 1440 41]  tex M0  v 392  t 342  solid [210 -1 1441 41]  glyph [219 10 1424 23]  runs 9  #1b1b1bff*4 #e7ecf4ff*16 #323232ff*36 #d7d7d7ff*76 #323232ff*36 #d7d7d7ff*20 #787878ff*4 #9aa4b1ff*40 #8c8c8cff*84  d 0b337cc274f98ea1
+   5  clip [0 0 1440 960]  tex M0  v 8  t 10  solid [210 40 1441 42]  glyph -  runs 1  #3c3c3cff*4  d 497feb00f7d0babe
+   6  clip [210 41 1440 960]  tex M0  v 8  t 10  solid [210 41 1441 961]  glyph -  runs 1  #1b1b1bff*4  d 3da7b20d861512f9
+   7  clip [210 49 1440 952]  tex M0  v 688  t 344  solid -  glyph [406 63 1130 122]  runs 2  #e6b428ff*4 #e7ecf4ff*684  d 4a9fda3dedc39805

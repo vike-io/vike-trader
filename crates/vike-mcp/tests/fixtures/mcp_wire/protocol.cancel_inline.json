@@ -1,0 +1,112 @@
+{
+  "argv": [
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "protocol.cancel_inline",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "table": "no_such_table"
+          },
+          "name": "profile_template"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.profile_template.unknown_table]: the backtest profile has no table `no_such_table`; its tables are: \"\", \"data\", \"account\", \"exchange\", \"run\", \"report\", \"strategy\", \"mounts\", \"risk\", \"walkforward\", \"permutation\", \"trading_status\", \"data.series\", \"data.reference\", \"data.mark\", \"data.file_format\", \"data.options\", \"exchange.resolution\", \"exchange.in_bar\", \"exchange.quotes\", \"run.sizer\", \"mounts.strategy\", \"risk.margin_call\"",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "reason": "the user pressed stop",
+          "requestId": 4
+        }
+      }
+    },
+    {
+      "send": {
+        "id": "sentinel-1",
+        "jsonrpc": "2.0",
+        "method": "ping"
+      }
+    },
+    {
+      "recv": {
+        "id": "sentinel-1",
+        "jsonrpc": "2.0",
+        "result": {}
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "table": "no_such_table"
+          },
+          "name": "profile_template"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.profile_template.unknown_table]: the backtest profile has no table `no_such_table`; its tables are: \"\", \"data\", \"account\", \"exchange\", \"run\", \"report\", \"strategy\", \"mounts\", \"risk\", \"walkforward\", \"permutation\", \"trading_status\", \"data.series\", \"data.reference\", \"data.mark\", \"data.file_format\", \"data.options\", \"exchange.resolution\", \"exchange.in_bar\", \"exchange.quotes\", \"run.sizer\", \"mounts.strategy\", \"risk.margin_call\"",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "ping",
+        "params": {}
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {}
+      }
+    }
+  ],
+  "what": "cancel for an inline tool is a no-op, and a finished id may be reused"
+}
