@@ -1,0 +1,17 @@
+# The data sets of the test, ONE table each (`compare/README.md`). A new size is one more `[[dataset]]` here and
+# nothing else. Each is one series of the datahub, exported as `vike-trader data history export --format csv`
+# writes it; `file` is looked for in the data folder `compare/run.sh --data DIR` names, and `sha256` holds it to the
+# exact bytes every engine of a table read.
+#
+# `from`/`to`: the first and the last bar's open, epoch ms, both included.
+
+[[dataset]]
+name = "250k"
+venue = "binance"
+symbol = "BTCUSDT.P"
+interval = "1m"
+from = 1783329600000  # 2026-07-06T09:20Z
+to = 1798329540000    # 2026-12-26T23:59Z
+bars = 250000
+file = "btcusdtp_1m_250k.csv"
+sha256 = "b71cee58541183b566de7268cf8bd030adeda0ccd2debf244af8e9388249982a"

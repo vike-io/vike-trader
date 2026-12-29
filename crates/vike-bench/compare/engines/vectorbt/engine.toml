@@ -1,0 +1,8 @@
+# `compare/`'s `vectorbt` engine (`run.py`): `from_signals` (signals) and `from_order_func` (events).
+command = ["{python}", "-I", "run.py"]
+timeout_s = 900
+
+# each variant's class: `vector` (the whole series at once) or `event` (bar by bar)
+[variants]
+signals = "vector"
+events = "event"

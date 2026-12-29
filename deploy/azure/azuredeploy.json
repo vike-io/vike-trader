@@ -1,0 +1,171 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "A vike-trader server on Azure: the template behind the README's 'Deploy to Azure' button. ONE Ubuntu 24.04 VM (Standard_B2als_v2, 2 vCPU, 4 GB) with a static public IP and ONLY port 22 open; at first boot cloud-init runs deploy/docker/server-install.sh from the public mirror's main (Docker, the app user `viketrader` with the admin user's SSH key, the image, the server install in /srv/viketrader). Every daemon listens on loopback; the desktop connects over SSH with the `connectLine` output. Azure reads this file from the mirror's raw URL, so nothing of it lives in the project owner's Azure account."
+  },
+  "parameters": {
+    "vmName": {
+      "type": "string",
+      "defaultValue": "vike-trader",
+      "metadata": { "description": "The server's name; the network pieces are named after it." }
+    },
+    "sshPublicKey": {
+      "type": "string",
+      "metadata": {
+        "description": "Your PC's public SSH key, one line (the text of ~/.ssh/id_ed25519.pub). The desktop connects with it as the user viketrader."
+      }
+    },
+    "adminUsername": {
+      "type": "string",
+      "defaultValue": "vikeadmin",
+      "metadata": { "description": "The VM's admin user (sudo), with the same key." }
+    },
+    "vmSize": {
+      "type": "string",
+      "defaultValue": "Standard_B2als_v2",
+      "metadata": { "description": "4 GB is enough; pick another size if this region lacks it. Not a B-series v1 size such as Standard_B2s: new subscriptions can no longer deploy those (retiring 2028-11-15)." }
+    },
+    "version": {
+      "type": "string",
+      "defaultValue": "",
+      "maxLength": 16,
+      "metadata": {
+        "description": "The vikeio/vike-trader image version (hub.docker.com/r/vikeio/vike-trader/tags); empty for the newest one the install script is proven with."
+      }
+    }
+  },
+  "variables": {
+    "location": "[resourceGroup().location]",
+    "userData": "[concat('#!/bin/bash\ncurl -fsSL https://raw.githubusercontent.com/vike-io/vike-trader/main/deploy/docker/server-install.sh | VIKE_VERSION=', parameters('version'), ' bash\n')]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[concat(parameters('vmName'), '-nsg')]",
+      "location": "[variables('location')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "ssh",
+            "properties": {
+              "priority": 1000,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "22"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[concat(parameters('vmName'), '-vnet')]",
+      "location": "[variables('location')]",
+      "properties": {
+        "addressSpace": { "addressPrefixes": ["172.16.0.0/24"] },
+        "subnets": [{ "name": "default", "properties": { "addressPrefix": "172.16.0.0/24" } }]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2023-09-01",
+      "name": "[concat(parameters('vmName'), '-ip')]",
+      "location": "[variables('location')]",
+      "sku": { "name": "Standard" },
+      "properties": { "publicIPAllocationMethod": "Static" }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2023-09-01",
+      "name": "[concat(parameters('vmName'), '-nic')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', concat(parameters('vmName'), '-vnet'))]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', concat(parameters('vmName'), '-ip'))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', concat(parameters('vmName'), '-nsg'))]"
+      ],
+      "properties": {
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', concat(parameters('vmName'), '-nsg'))]"
+        },
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', concat(parameters('vmName'), '-vnet'), 'default')]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', concat(parameters('vmName'), '-ip'))]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('vmName')]",
+      "location": "[variables('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', concat(parameters('vmName'), '-nic'))]"
+      ],
+      "properties": {
+        "hardwareProfile": { "vmSize": "[parameters('vmSize')]" },
+        "osProfile": {
+          "computerName": "[parameters('vmName')]",
+          "adminUsername": "[parameters('adminUsername')]",
+          "customData": "[base64(variables('userData'))]",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": {
+              "publicKeys": [
+                {
+                  "path": "[concat('/home/', parameters('adminUsername'), '/.ssh/authorized_keys')]",
+                  "keyData": "[parameters('sshPublicKey')]"
+                }
+              ]
+            }
+          }
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "ubuntu-24_04-lts",
+            "sku": "server",
+            "version": "latest"
+          },
+          "osDisk": {
+            "createOption": "FromImage",
+            "diskSizeGB": 64,
+            "managedDisk": { "storageAccountType": "StandardSSD_LRS" },
+            "deleteOption": "Delete"
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', concat(parameters('vmName'), '-nic'))]",
+              "properties": { "deleteOption": "Delete" }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "connectLine": {
+      "type": "string",
+      "value": "[concat('viketrader@', reference(resourceId('Microsoft.Network/publicIPAddresses', concat(parameters('vmName'), '-ip'))).ipAddress, ':/srv/viketrader')]"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "_provenance": "What the Hyperliquid TESTNET account (hyperliquid/demo, the key an approved agent of the master) answered on 2026-12-28, 08:04 to 08:08 UTC, to the three mode steps of crates/bridges/hyperliquid/tests/hyperliquid_smokes/hyperliquid_spot_beside_perpetual_smoke.rs (hyperliquid_account_mode_two_wallets, hyperliquid_account_mode_portfolio_margin, hyperliquid_account_mode_unified_again), for the spec 'a spot coin the venue does not take as collateral', section 2's default and portfolioMargin rows. Each step sent one agentSetAbstraction (an L1 action) to the testnet /exchange: i (disabled, two wallets), then p (portfolioMargin), then u (unifiedAccount, the mode the account already held: the control). The role word, the mode words and the three answers are the venue's, verbatim. No USDC moved: the key is an agent's, and a user-signed usdClassTransfer applies to the signer's own account. Both wallets read the same before and after every write; they are saved once, with the USDC total a round STAND-IN (no measured amount is saved).",
+  "user_role": "agent",
+  "user_abstraction_before": "unifiedAccount",
+  "set_abstraction_i": {"http": 200, "answer": {"status": "err", "response": "Abstraction transition not allowed"}},
+  "user_abstraction_after_i": "unifiedAccount",
+  "set_abstraction_p": {"http": 200, "answer": {"status": "err", "response": "Abstraction transition not allowed"}},
+  "user_abstraction_after_p": "unifiedAccount",
+  "set_abstraction_u": {"http": 200, "answer": {"status": "err", "response": "Abstraction transition not allowed"}},
+  "user_abstraction_after_u": "unifiedAccount",
+  "spot": {"balances":[{"coin":"USDC","entryNtl":"0.0","hold":"0.0","token":0,"total":"1000.0"}],"tokenToAvailableAfterMaintenance":[[0,"1000.0"]]},
+  "perpetual": {"assetPositions":[],"crossMaintenanceMarginUsed":"0.0","crossMarginSummary":{"accountValue":"0.0","totalMarginUsed":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0"},"marginSummary":{"accountValue":"0.0","totalMarginUsed":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0"},"time":0,"withdrawable":"0.0"}
+}

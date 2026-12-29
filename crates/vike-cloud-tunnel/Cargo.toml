@@ -1,0 +1,38 @@
+[package]
+name = "vike-cloud-tunnel"
+version = "0.0.0"
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "The PC's half of the research cloud's door (row 11.3), a library with no program of its own: `vike-trader` and `vike-desktop` each run it in their hidden cloud-tunnel mode (`run`), which listens on ONE local SOCKS5 port and carries each CONNECT's bytes, by the hub port it names, over a WebSocket to the door's `/v1/tunnel/<hub>` (decision 0342); it also registers this PC's device key through the browser (RFC 8628's device flow). It never holds the device key: the hub handshake inside the tunnel is the PC's own, signed by the program that dials. The door (`vike-accesshub`) serves the other half and shares this crate's pump."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `domain` (20): one hop over
+# the leaf band it names (`vike-hub-protocol`, 15), and below the three crates that take a normal edge
+# to it: `vike-trader` (35) and `vike-desktop` (90), which run it in their hidden cloud-tunnel mode (the owner,
+# 2026-12-27: no separate program), and the door (`vike-accesshub`, 65).
+[package.metadata.vike]
+layer = 20
+
+[dependencies]
+# The PC wire the door speaks: a door's address (`device::door_base`), the tunnel's paths and the device flow's JSON.
+vike-hub-protocol = { path = "../vike-hub-protocol" }
+# The one network layer (decision 0299): the bounded WebSocket dial (`websocket`) and the HTTPS agent of the device
+# flow's three POSTs. No second stack.
+vike-transport = { path = "../vike-transport", features = ["websocket"] }
+# The agent type those POSTs go through (`vike_transport::http::agent_no_redirect` builds it): the shared stack itself.
+ureq = { workspace = true }
+# `cli` (the one command-line reader over clap, decision 0155), `hex`.
+vike-utility = { path = "../vike-utility", features = ["cli"] }
+clap = { workspace = true }
+# The WebSocket a tunnel is, on both ends (the door takes `pump` too): the package `websocket` above already links.
+tungstenite = { workspace = true }
+serde_json = { workspace = true } # the device flow's bodies and the cloud tunnel's record
+
+[dev-dependencies]
+tempfile = { workspace = true }
+# `attach::cloud_tunnel`'s argument lists: what a cloud connect launches, held to what `run`'s parser takes. A dev edge,
+# which may point up the ladder.
+vike-client = { path = "../vike-client" }
+
+[lints]
+workspace = true

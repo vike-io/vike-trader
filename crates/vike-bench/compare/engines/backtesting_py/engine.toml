@@ -1,0 +1,7 @@
+# `compare/`'s `backtesting_py` engine (`run.py`): backtesting.py's event loop, one pass of all four parts.
+command = ["{python}", "-I", "run.py"]
+timeout_s = 1800
+
+# each variant's class: `vector` (the whole series at once) or `event` (bar by bar)
+[variants]
+events = "event"

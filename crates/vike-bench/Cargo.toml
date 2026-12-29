@@ -1,0 +1,160 @@
+[package]
+name = "vike-bench"
+version = "0.0.0"
+edition = "2024"
+rust-version.workspace = true
+publish = false
+description = "The measurements: the engine's benches (`benches/`, the speed rule's F0 rows among them) and vike against other backtest engines on one test (`compare/`, the Performance page). Nothing depends on it."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `bench`: a crate of
+# measurements, over every crate it measures, and nothing depends on it.
+[package.metadata.vike]
+layer = 66
+
+# ⚠ NORMAL edges only, and no test feature on any of them: a bench built here reuses the units the product's own
+# build made, so an edit to one bench rebuilds that bench alone. A bench in a crate's own `benches/` builds with that
+# crate's dev-dependencies, which turn `test-support` on at the bottom of the graph and build everything above it a
+# second time. The simulator is named with NO features, so its `test-support` equity rebuild stays off as in a
+# shipped backtest.
+[dependencies]
+vike-analytics = { path = "../vike-analytics" }
+vike-backtest = { path = "../vike-backtest" }
+vike-backtest-vectorized = { path = "../vike-backtest-vectorized" }
+vike-core = { path = "../vike-core" }
+vike-data = { path = "../vike-data" }
+vike-execution = { path = "../vike-execution" }
+# `compact_event`: the trade lease's compact form lives in the TRADE half
+vike-gatewayhub-client = { path = "../vike-gatewayhub-client", features = ["trade"] }
+vike-indicators = { path = "../vike-indicators" }
+vike-marketdata = { path = "../vike-marketdata" }
+vike-model = { path = "../vike-model" }
+vike-order-sessions = { path = "../vike-order-sessions" }
+vike-paper = { path = "../vike-paper" }
+vike-risk = { path = "../vike-risk" }
+vike-rust-strategy = { path = "../vike-rust-strategy" }
+vike-simulator = { path = "../vike-simulator" }
+vike-strategy = { path = "../vike-strategy" }
+vike-tactics = { path = "../vike-tactics" }
+vike-tradehub-core = { path = "../vike-tradehub-core" }
+vike-utility = { path = "../vike-utility" }
+# `report_stats`: the log of an equity point, as the report's statistics take it
+libm = { workspace = true }
+# `compare/`'s fills hash: the sha256 the Python engines print (`compare/common/bench.py`'s `fills_hash`)
+sha2 = { workspace = true }
+serde_json = { workspace = true }
+
+# ── `benches/`: each bench a `main()` that prints one line per run (its module doc), not a libtest bench ──
+
+# The history stepper against the simulator on one shipped strategy file, bars and portfolios: the F0 bar rows
+# (`benches/core_stepper.sh` measures every bench of the speed rule).
+[[bench]]
+name = "core_stepper"
+harness = false
+
+# The tick twin of `core_stepper` (its module doc), in its own binary so the bar bench's code, and so its counts, stay
+# what they were: one more caller in the same binary moves what LLVM inlines into the fold.
+[[bench]]
+name = "tick_stepper"
+harness = false
+
+# The simulator over a trade-count series (`sim-count`, decision 0315), in its own binary for the same reason: its count
+# loop is a second caller of every step helper, and beside `core_stepper`'s `sim` it moved that row's time loop.
+[[bench]]
+name = "count_stepper"
+harness = false
+
+# The history stepper over the same trade-count series (`core-count`), in a binary of its own again: beside
+# `count_stepper`'s simulator it moved `sim-count` +0.29 instr/trade (F0 2026-12-01, the core's code sharing the binary).
+[[bench]]
+name = "core_count_stepper"
+harness = false
+
+# A strategy with a leg on another venue on the history stepper against the simulator (`xv-*`, decision 0307 as amended
+# 2026-12-13), in its own binary for `tick_stepper`'s reason: the core's cross-venue run beside `core_stepper`'s fold
+# would move what LLVM inlines there.
+[[bench]]
+name = "cross_venue_stepper"
+harness = false
+
+# The simulator over a detail tape (`sim-detail`, the owner's main-series rule at each step the tape has no bar in), in
+# its own binary for the reason `count_stepper` is: a second caller of the run beside `core_stepper`'s `sim`.
+[[bench]]
+name = "detail_stepper"
+harness = false
+
+# The history stepper over the same detail tape (`core-detail`), in a binary of its own for the reason
+# `core_count_stepper` is: beside `detail_stepper`'s simulator the core's code would move `sim-detail`.
+[[bench]]
+name = "core_detail_stepper"
+harness = false
+
+# The simulator restating a resting exit leg every held bar (`sim-modify`), in a binary of its own for the reason
+# `count_stepper` is: a second caller of the run beside `core_stepper`'s `sim`.
+[[bench]]
+name = "modify_stepper"
+harness = false
+
+# The history stepper restating the same leg (`core-modify`), in a binary of its own for the reason
+# `core_count_stepper` is: beside `modify_stepper`'s simulator the core's code would move `sim-modify`.
+[[bench]]
+name = "core_modify_stepper"
+harness = false
+
+# The tick stepper over interleaved symbols (`core-msg-streams`) on a multi-book paper client, in a binary of its own:
+# beside `tick_stepper` it moved that bench's `core` and `core-msg` rows +31 instr/quote (F0 2026-12-14).
+[[bench]]
+name = "tick_streams_stepper"
+harness = false
+
+# The backtest's own bar loop (`CoreStepper::run_sampled` with a sink) and the order paths a strategy file runs in it
+# (`sampled-core <bars> <shape>`), in its own binary for `tick_stepper`'s reason: the sampled copy of the run and the
+# cold order paths its shapes reach are built only here, so no other bench's codegen moves.
+[[bench]]
+name = "sampled_stepper"
+harness = false
+
+# A sandboxed mount's hook through the pipe and the interface's reads, per hook and per read (its module doc): the F0
+# rows `sandbox-hook`.
+[[bench]]
+name = "sandbox_hook"
+harness = false
+
+# Our three engines on backtestscore.com's SMA 10/50 test (its module doc), not an F0 row: a binary of its own, so
+# no F0 bench's code moves.
+[[bench]]
+name = "backtestscore"
+harness = false
+
+# A bar backtest on the core as the product runs it (`run_backtest` under `[run] events = "core"`): the sampler and
+# the record around the engine, over an in-memory store. Run: `bash crates/vike-bench/benches/core_route.sh`, counted under `perf stat`.
+[[bench]]
+name = "core_route"
+harness = false
+
+# The report statistics of one backtest, each measured apart (its module doc; `benches/report_stats.sh` runs it).
+[[bench]]
+name = "report_stats"
+harness = false
+
+# One order event through the trade lease's compact form, encoded and decoded: an instruction count under callgrind
+# (its module doc).
+[[bench]]
+name = "compact_event"
+harness = false
+
+# side: i32 vs enum OrderSide (+.sign()) vs signed-qty, the Tier-1b order_side cost (decision 0018's evidence).
+[[bench]]
+name = "orderside"
+harness = false
+
+# ── `compare/`: the Performance page's test ──
+
+# vike on the core or the vectorized kernel in this process, `compare/`'s `vike_direct` engine
+# (`compare/engines/vike_direct/run.sh` builds and runs it).
+[[bench]]
+name = "vike_direct"
+path = "compare/engines/vike_direct/main.rs"
+harness = false
+
+[lints]
+workspace = true

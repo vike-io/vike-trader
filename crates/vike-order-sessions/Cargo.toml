@@ -1,0 +1,32 @@
+[package]
+name = "vike-order-sessions"
+version = "0.0.0"
+edition = "2024"
+rust-version.workspace = true
+publish = false # never to crates.io — also exempts it from deny.toml license checks
+description = "vike's order SESSION TABLE (OrderSessions) and its text half: parse and lookup (a text into an OrderIdKey, through vike-model's one split into parts), the foreign intern. No crate of vike-core's normal closure links it, so the table's code is out of the core (decision 0317's amendment of 2026-12-28), and the core holds the table by vike-model's render face alone: a host opens that face here (OrderSessions::of_face), by this crate's type, so no read of an order id's text into a key compiles in vike-core's code (the fence's P9, the amendment of 2026-12-29)."
+
+# The declared ARCHITECTURE LAYER (crates/vike-ops/tests/architecture/layer_gate.rs). Tier `domain`: one hop over
+# `vike-model` (10), whose key, parts and render face it implements, and below every host that turns a text into a
+# key (the trade daemon's core, the gateway client, the bridges). Its rank is no fence: vike-core at 30 may name a
+# crate at 12, so `crates/vike-ops/tests/architecture/named_run_closure_gate/fences.rs`'s `ORDER_SESSIONS_FENCE`
+# holds the core off it by name.
+# Every NORMAL (non-dev) vike-* dependency of this crate must declare a STRICTLY LOWER layer.
+[package.metadata.vike]
+layer = 12
+
+[dependencies]
+# `OrderIdKey`, `OrderIdKeyParts`, `OrderIdSuffix` and the render face `OrderSessionsRender` the table implements.
+vike-model = { path = "../vike-model" }
+
+[dev-dependencies]
+# The key's serde forms (text, numbers in a lease scope) its tests pin.
+serde_json = { workspace = true }
+rmp-serde = { workspace = true }
+
+[features]
+# `test_support`: the process's test table and its `key`/`name`/`table`/`in_table`, for a DEV edge only.
+test-support = []
+
+[lints]
+workspace = true

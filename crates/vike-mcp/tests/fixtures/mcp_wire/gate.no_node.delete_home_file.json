@@ -1,0 +1,259 @@
+{
+  "argv": [
+    "--addr",
+    "127.0.0.1:1",
+    "--backtest-addr",
+    "127.0.0.1:1"
+  ],
+  "case": "gate.no_node.delete_home_file",
+  "env": {
+    "VIKE_SETTINGS_DIR": "<scratch>/settings"
+  },
+  "exit": 0,
+  "stderr": "",
+  "transcript": [
+    {
+      "send": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "path": "research/notes.md"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "holds": null,
+            "home_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY: nothing was done. ⚠ THE HOME WAS NOT READ (`home_error` says why), so this preview cannot say what is at `path`, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "path": "research/notes.md",
+            "preview_token": "pv-1",
+            "reason": null,
+            "tool": "delete_home_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "path": "research/notes.md"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "holds": null,
+            "home_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY: nothing was done. ⚠ THE HOME WAS NOT READ (`home_error` says why), so this preview cannot say what is at `path`, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "path": "research/notes.md",
+            "preview_token": "pv-2",
+            "reason": null,
+            "tool": "delete_home_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "path": "research/notes.md",
+            "preview_token": "pv-junk"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_unknown]: preview_token \"pv-junk\" is unknown or already used: a token fires at most once. Nothing was done. Call delete_home_file WITHOUT `confirm` for a fresh preview, then confirm with the `preview_token` it returns.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "path": "research/notes.md",
+            "preview_token": "pv-2"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "<structuredContent, serde_json pretty>",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "holds": null,
+            "home_error": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+            "note": "PREVIEW ONLY: nothing was done. ⚠ THE HOME WAS NOT READ (`home_error` says why), so this preview cannot say what is at `path`, and its preview_token confirms nothing. Fix the cause, then preview again.",
+            "path": "research/notes.md",
+            "preview_token": "pv-3",
+            "reason": null,
+            "tool": "delete_home_file",
+            "venue_check": "none",
+            "verified_by_node": false,
+            "will_execute": false
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "path": "research/other.md",
+            "preview_token": "pv-1"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_mismatch]: preview_token was issued for a DIFFERENT call, and a token is bound to what it previewed. Nothing was done. Preview the delete_home_file call you intend, then confirm with THAT token.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "path": "research/notes.md",
+            "preview_token": "pv-2"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [cli.backtest.addr.cannot_connect]: cannot connect to the backtest daemon at 127.0.0.1:1: Connection refused (os error 111) (start it with `vike-backend backtesthub --addr`)",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "send": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "confirm": true,
+            "path": "research/notes.md",
+            "preview_token": "pv-2"
+          },
+          "name": "delete_home_file"
+        }
+      }
+    },
+    {
+      "recv": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "error [mcp.preview.token_unknown]: preview_token \"pv-2\" is unknown or already used: a token fires at most once. Nothing was done. Call delete_home_file WITHOUT `confirm` for a fresh preview, then confirm with the `preview_token` it returns.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      }
+    }
+  ],
+  "what": "the preview gate on one write tool with no node: every token shape, in order"
+}

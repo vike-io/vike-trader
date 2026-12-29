@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 1368e67e6a47918ddb1de0d3e07ee3732619ecfc73bb934ad724492e8bbd5b6f # shrinks to book = RebalanceBook { equity: 443603.1101313719, free_cash: 138200.5585610491, commission_rate: 0.0032813684397093356, max_leverage: None, mount_gross: 0.0, buying_power: None, buffer: 0.0020999357452737106, min_order: 0.0, legs: [RebalanceBookLeg { leg: "L0", account: "acct", weight: 0.6664417368550336, position: 0.5252162402852506, price: 6414.30289529482, value: ContractValue { kind: Linear, per_unit: 1.0 }, rate: 1.0, grid: Grid { tick_size: None, lot_size: None, min_notional: None, min_qty: None }, margin_mode: Cash, margin_rate: 0.01 }] }

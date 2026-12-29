@@ -1,0 +1,7 @@
+# `compare/`'s `numpy` engine (`run.py`): NumPy and pandas, vectorized.
+command = ["{python}", "-I", "run.py"]
+timeout_s = 600
+
+# each variant's class: `vector` (the whole series at once) or `event` (bar by bar)
+[variants]
+signals = "vector"

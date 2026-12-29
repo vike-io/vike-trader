@@ -1,0 +1,11 @@
+# `compare/`'s `vike_direct` engine (`main.rs`, `run.sh`): vike in one process over the data set's CSV.
+# `prepare` runs once, untimed and unpinned, before the runs; its last line of output becomes `prepared_env`.
+prepare = ["bash", "run.sh", "--build"]
+prepared_env = "VIKE_DIRECT_BIN"
+command = ["bash", "run.sh"]
+timeout_s = 600
+
+# each variant's class: `vector` (the whole series at once) or `event` (bar by bar)
+[variants]
+core = "event"
+vector = "vector"

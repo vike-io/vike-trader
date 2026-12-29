@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 89eaffe985aec3c801a78ffb485fb2e340d64772f44caa469dba5358fd6d51ea # shrinks to spec = Spec { channel: Some(0), data: Some(0), time: Some(0), coin: Some(34), levels: Some(35), n_bids: 0, n_asks: 0, spoil: None, seed: 9713807071382705732, dup: None, esc: None, env: 12 }

@@ -1,0 +1,21 @@
+name = "{name}: sma 10/50 long+short, 1 unit, 1M USD"
+[data]
+kind = "bar"
+interval = "1m"
+# the first and the last bar's open, epoch ms, both included
+from = "{from}"
+to = "{to}"
+venue = "{venue}"
+symbols = ["{symbol}"]
+[account]
+initial_capital = 1000000.0
+margin_mode = "Cross"
+[report]
+{report}
+[run]
+{run}
+[strategy]
+file = "trend/sma_10_50_long_short.rs"
+[strategy.params]
+commission = { percent = 0.0 }
+size = { order_units = 1 }

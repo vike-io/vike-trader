@@ -1,0 +1,11 @@
+# The adapter of SDK 23 (decision 0296's step 6; `crates/vike-rust-strategy/src/sdk.rs`'s `SdkAdapter`): a file
+# pinned to SDK 23 builds against this host's boundary through `face.rs` beside this file. The boundary moved after
+# sdk-23 by one export of the template, a file's optional `vector` (`ABI_VERSION` 23 unchanged:
+# `crates/vike-rust-strategy/src/abi.rs`'s `ABI_VERSION` doc), and by the glue's own edits (a fill's symbol the host's
+# handle, the 23 -> 24 note there), none of which touches an `OrderBroker` method or a `Strategy` hook, so its face is
+# a copy of `src/guest/face.rs`. SDK 23's `vike_tactics::signal::Signal` has no
+# byte, so its files answer "no `vector`" (`crates/vike-strategy-builder/src/render.rs`'s `adapted_lib_rs`) and run
+# on the events as they did. The boundary below is the tag sdk-23's tree as this vike's walk hashes it, the one the
+# tag records (and sdk-23's own marker).
+number = 23
+boundary_hash = "dbb69cbc1593c336"

@@ -1,0 +1,8 @@
+# `compare/`'s `vike_mcp` engine (`run.py`): `vike-mcp`'s `run_backtest` on its own backtesthub, from $VIKE_PROJECT.
+command = ["{python}", "-I", "run.py"]
+timeout_s = 900
+
+# each variant's class: `vector` (the whole series at once) or `event` (bar by bar)
+[variants]
+core = "event"
+vector = "vector"
